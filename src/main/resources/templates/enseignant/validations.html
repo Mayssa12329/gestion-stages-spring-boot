@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Validation des étapes')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-enseignant :: sidebar('validations')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-enseignant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Encadrement</div>
+                    <h1 class="page-title">Validation des étapes</h1>
+                    <p class="page-subtitle">Examinez les avancées et livrables déposés par vos stagiaires pour valider
+                        leurs étapes.</p>
+                </div>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
+                    <div>
+                        <div class="kpi-value">4</div>
+                        <div class="kpi-label">Étapes en attente</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="kpi-value">12</div>
+                        <div class="kpi-label">Étapes validées</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-purple"><i class="bi bi-file-earmark-check"></i></div>
+                    <div>
+                        <div class="kpi-value">16</div>
+                        <div class="kpi-label">Total des déclarations</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <h3 style="font-size: 16px; font-weight: 700;">Étapes soumises par les stagiaires</h3>
+                <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;">Cliquez sur Valider après
+                    vérification du livrable</p>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Étape</th>
+                            <th>Livrable</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Amira Ben Salem</strong></td>
+                            <td>Développement</td>
+                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                        class="bi bi-link-45deg"></i> github.com/amira/stage</a></td>
+                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                            <td>
+                                <button type="button" class="btn-primary-sp"
+                                    style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="bi bi-check2"></i> Valider
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sara Jaziri</strong></td>
+                            <td>Tests</td>
+                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                        class="bi bi-link-45deg"></i> rapport-tests.pdf</a></td>
+                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                            <td>
+                                <button type="button" class="btn-primary-sp"
+                                    style="padding: 6px 12px; font-size: 12px;">
+                                    <i class="bi bi-check2"></i> Valider
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mehdi Kallel</strong></td>
+                            <td>Analyse des besoins</td>
+                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                        class="bi bi-link-45deg"></i> cahier-charges.pdf</a></td>
+                            <td><span class="badge-sp badge-success">Validée</span></td>
+                            <td><span style="font-size: 12px; color: #667085;">Validée le 4 mars</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Adam Gharbi</strong></td>
+                            <td>Cadrage</td>
+                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                        class="bi bi-link-45deg"></i> fiche-cadrage.pdf</a></td>
+                            <td><span class="badge-sp badge-success">Validée</span></td>
+                            <td><span style="font-size: 12px; color: #667085;">Validée le 1er mars</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

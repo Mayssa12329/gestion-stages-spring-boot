@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Observations et recommandations')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-enseignant :: sidebar('observations')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-enseignant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Encadrement</div>
+                    <h1 class="page-title">Observations &amp; recommandations</h1>
+                    <p class="page-subtitle">Ajoutez vos retours pédagogiques et suivez les recommandations transmises
+                        aux stagiaires.</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start;">
+                <!-- Historique des observations -->
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Observations récentes</h3>
+                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 16px;">Visibles par l'étudiant dans son
+                        espace</p>
+
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <strong>Amira Ben Salem</strong>
+                                <span style="font-size: 12px; color: #667085;">6 mars 2027</span>
+                            </div>
+                            <span class="badge-sp badge-info" style="margin-bottom: 8px;">Recommandation</span>
+                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
+                                Bonne progression sur les contrôleurs MVC. Penser à ajouter la validation des
+                                formulaires (@Valid) avant la prochaine réunion.
+                            </p>
+                        </div>
+
+                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <strong>Mehdi Kallel</strong>
+                                <span style="font-size: 12px; color: #667085;">4 mars 2027</span>
+                            </div>
+                            <span class="badge-sp badge-success" style="margin-bottom: 8px;">Observation</span>
+                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
+                                Diagrammes UML clairs et complets. L'étape d'analyse des besoins est validée.
+                            </p>
+                        </div>
+
+                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <strong>Sara Jaziri</strong>
+                                <span style="font-size: 12px; color: #667085;">2 mars 2027</span>
+                            </div>
+                            <span class="badge-sp badge-warning" style="margin-bottom: 8px;">Point d'attention</span>
+                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
+                                Compléter les tests d'intégration sur le dépôt GitHub avant le passage en soutenance
+                                blanche.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulaire ajout -->
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Nouvelle observation</h3>
+                    <p class="kpi-label"
+                        style="font-size: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #EAECF0;">
+                        Envoyer un retour à un stagiaire
+                    </p>
+
+                    <form action="#" method="post">
+                        <div style="margin-bottom: 14px;">
+                            <label
+                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étudiant
+                                *</label>
+                            <select
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                                <option>Amira Ben Salem</option>
+                                <option>Mehdi Kallel</option>
+                                <option>Sara Jaziri</option>
+                                <option>Adam Gharbi</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Type
+                                *</label>
+                            <select
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                                <option>Observation</option>
+                                <option>Recommandation</option>
+                                <option>Point d'attention</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label
+                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Message
+                                *</label>
+                            <textarea rows="5" placeholder="Rédigez votre observation ou recommandation..."
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
+                            <i class="bi bi-send"></i> Publier l'observation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Tableau de bord')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Portail des stages</div>
+                    <h1 class="page-title">Pilotez les stages</h1>
+                    <p class="page-subtitle">Suivez les dossiers, les affectations et les entreprises d'accueil.</p>
+                </div>
+                <a th:href="@{/admin/affectations/nouvelle}" class="btn-primary-sp">
+                    <i class="bi bi-plus-lg"></i> Nouvelle affectation
+                </a>
+            </div>
+
+            <!-- Bannière sombre -->
+            <div class="hero-banner">
+                <div>
+                    <div style="font-size: 11px; letter-spacing: 0.08em; opacity: 0.75; margin-bottom: 6px;">VUE
+                        D'ENSEMBLE</div>
+                    <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">Les stages en un coup d'œil</h2>
+                    <p style="font-size: 14px; opacity: 0.85; margin-bottom: 18px;">
+                        Retrouvez les dossiers actifs et repérez les stages qui n'ont pas encore d'encadrant.
+                    </p>
+                    <a th:href="@{/admin/statistiques}" class="btn-outline-sp"
+                        style="background: #fff; color: #5B46E5; border: none;">
+                        Voir les statistiques <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div style="opacity: 0.9;">
+                    <svg width="210" height="100" viewBox="0 0 210 100" fill="none">
+                        <rect x="1" y="1" width="208" height="98" rx="12" fill="rgba(255,255,255,0.06)"
+                            stroke="rgba(255,255,255,0.12)" />
+                        <polyline points="20,76 60,76 90,56 125,56 155,36 185,22" fill="none" stroke="#A594FF"
+                            stroke-width="2.5" />
+                        <circle cx="60" cy="76" r="4" fill="#251D5A" stroke="#A594FF" stroke-width="2" />
+                        <circle cx="125" cy="56" r="4" fill="#251D5A" stroke="#A594FF" stroke-width="2" />
+                        <circle cx="185" cy="22" r="8" fill="#A594FF" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 4 KPI -->
+            <div class="kpi-grid-4">
+                <div class="card-sp">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div class="icon-box icon-purple"><i class="bi bi-briefcase"></i></div>
+                        <span class="kpi-label">Stages enregistrés</span>
+                    </div>
+                    <div class="kpi-value">48</div>
+                    <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Tous statuts confondus</div>
+                </div>
+                <div class="card-sp">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div class="icon-box icon-blue"><i class="bi bi-clock"></i></div>
+                        <span class="kpi-label">Stages en cours</span>
+                    </div>
+                    <div class="kpi-value">32</div>
+                    <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Sur 48 stages enregistrés</div>
+                </div>
+                <div class="card-sp">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div class="icon-box icon-amber"><i class="bi bi-person"></i></div>
+                        <span class="kpi-label">Sans encadrant</span>
+                    </div>
+                    <div class="kpi-value">6</div>
+                    <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Affectations à compléter</div>
+                </div>
+                <div class="card-sp">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                        <span class="kpi-label">Stages terminés</span>
+                    </div>
+                    <div class="kpi-value">10</div>
+                    <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Dossiers clôturés</div>
+                </div>
+            </div>
+
+            <!-- 2 colonnes : Stages récents + Affectations à faire -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <div class="card-sp">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div>
+                            <h3 style="font-size: 16px; font-weight: 700;">Stages récents</h3>
+                            <p class="kpi-label" style="font-size: 12px;">Derniers dossiers mis à jour</p>
+                        </div>
+                        <a th:href="@{/admin/stages}" class="btn-outline-sp"
+                            style="padding: 7px 12px; font-size: 13px;">
+                            Tous les stages <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <table class="table-sp">
+                        <thead>
+                            <tr>
+                                <th>Étudiant</th>
+                                <th>Entreprise</th>
+                                <th>Encadrant</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Amira Ben Salem</strong></td>
+                                <td>DataNova</td>
+                                <td>S. Mansour</td>
+                                <td><span class="badge-sp badge-info">En cours</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Youssef Trabelsi</strong></td>
+                                <td>TechBridge</td>
+                                <td style="color: #667085;">Non affecté</td>
+                                <td><span class="badge-sp badge-warning">À affecter</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lina Haddad</strong></td>
+                                <td>Studio Pixel</td>
+                                <td>N. Gharbi</td>
+                                <td><span class="badge-sp badge-success">Terminé</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mehdi Kallel</strong></td>
+                                <td>SoftLink</td>
+                                <td>S. Mansour</td>
+                                <td><span class="badge-sp badge-info">En cours</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-sp" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Affectations à faire</h3>
+                        <p class="kpi-label" style="font-size: 12px; margin-bottom: 16px;">Étudiants sans encadrant</p>
+
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <a th:href="@{/admin/affectations/nouvelle}"
+                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 600;">Youssef Trabelsi</div>
+                                        <div style="font-size: 12px; color: #667085;">TechBridge</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
+                            </a>
+                            <a th:href="@{/admin/affectations/nouvelle}"
+                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 600;">Nour Ben Ali</div>
+                                        <div style="font-size: 12px; color: #667085;">CloudWorks</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
+                            </a>
+                            <a th:href="@{/admin/affectations/nouvelle}"
+                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 600;">Sami Ayadi</div>
+                                        <div style="font-size: 12px; color: #667085;">InfraLab</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/admin/affectations/nouvelle}"
+                        style="margin-top: 16px; color: #5B46E5; font-size: 13px; font-weight: 600; text-decoration: none;">
+                        Voir les affectations <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

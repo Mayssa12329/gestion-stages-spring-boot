@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Stages')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar :: sidebar('stages')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Administration</div>
+                    <h1 class="page-title">Stages</h1>
+                    <p class="page-subtitle">Consultez les dossiers de stage et identifiez ceux qui restent à affecter.
+                    </p>
+                </div>
+                <a th:href="@{/admin/affectations/nouvelle}" class="btn-primary-sp">
+                    <i class="bi bi-link-45deg"></i> Nouvelle affectation
+                </a>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-blue"><i class="bi bi-briefcase"></i></div>
+                    <div>
+                        <div class="kpi-value">32</div>
+                        <div class="kpi-label">Stages en cours</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
+                    <div>
+                        <div class="kpi-value">6</div>
+                        <div class="kpi-label">Stages à affecter</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="kpi-value">10</div>
+                        <div class="kpi-label">Stages terminés</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Registre des stages</h3>
+                        <p class="kpi-label" style="font-size: 12px;">48 résultats</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Rechercher un stage ou un étudiant..."
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 240px;">
+                        <select
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
+                            <option>Tous les statuts</option>
+                            <option>En cours</option>
+                            <option>À affecter</option>
+                            <option>Terminé</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Étudiant</th>
+                            <th>Entreprise</th>
+                            <th>Encadrant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-briefcase"></i></div>
+                                    <div>
+                                        <strong>Développement web</strong>
+                                        <div style="font-size: 12px; color: #667085;">1 févr. → 30 avr. 2027</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Amira Ben Salem</td>
+                            <td>DataNova</td>
+                            <td>Salma Mansour</td>
+                            <td><span class="badge-sp badge-info">En cours</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-briefcase"></i></div>
+                                    <div>
+                                        <strong>Portail de services</strong>
+                                        <div style="font-size: 12px; color: #667085;">Mars → Juin 2027</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Youssef Trabelsi</td>
+                            <td>TechBridge</td>
+                            <td style="color: #667085;">Non affecté</td>
+                            <td><span class="badge-sp badge-warning">À affecter</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-briefcase"></i></div>
+                                    <div>
+                                        <strong>Refonte d'interface</strong>
+                                        <div style="font-size: 12px; color: #667085;">Janv. → Mars 2027</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Lina Haddad</td>
+                            <td>Studio Pixel</td>
+                            <td>Nadia Gharbi</td>
+                            <td><span class="badge-sp badge-success">Terminé</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Entreprises')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar :: sidebar('entreprises')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Administration</div>
+                    <h1 class="page-title">Entreprises</h1>
+                    <p class="page-subtitle">Gérez les entreprises d'accueil et retrouvez leurs coordonnées.</p>
+                </div>
+                <a href="#" class="btn-primary-sp">
+                    <i class="bi bi-plus-lg"></i> Ajouter une entreprise
+                </a>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-purple"><i class="bi bi-building"></i></div>
+                    <div>
+                        <div class="kpi-value">12</div>
+                        <div class="kpi-label">Entreprises partenaires</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-blue"><i class="bi bi-briefcase"></i></div>
+                    <div>
+                        <div class="kpi-value">9</div>
+                        <div class="kpi-label">Entreprises avec un stage en cours</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-bar-chart"></i></div>
+                    <div>
+                        <div class="kpi-value">32</div>
+                        <div class="kpi-label">Stages en cours</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Entreprises d'accueil</h3>
+                        <p class="kpi-label" style="font-size: 12px;">12 résultats</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Rechercher une entreprise..."
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
+                        <select
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
+                            <option>Tous les secteurs</option>
+                            <option>Données et logiciel</option>
+                            <option>Services numériques</option>
+                            <option>Réseaux et systèmes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Entreprise</th>
+                            <th>Secteur</th>
+                            <th>Ville</th>
+                            <th>Stages en cours</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <strong>DataNova</strong>
+                                        <div style="font-size: 12px; color: #667085;">contact@datanova.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Données et logiciel</td>
+                            <td>Sfax</td>
+                            <td>6 stages</td>
+                            <td><span class="badge-sp badge-success">Actif</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <strong>TechBridge</strong>
+                                        <div style="font-size: 12px; color: #667085;">contact@techbridge.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Services numériques</td>
+                            <td>Tunis</td>
+                            <td>3 stages</td>
+                            <td><span class="badge-sp badge-success">Actif</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <strong>Studio Pixel</strong>
+                                        <div style="font-size: 12px; color: #667085;">contact@studiopixel.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Design et multimédia</td>
+                            <td>Sousse</td>
+                            <td>0 stage</td>
+                            <td><span class="badge-sp badge-neutral">Sans stage actif</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <strong>SoftLink</strong>
+                                        <div style="font-size: 12px; color: #667085;">contact@softlink.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Développement logiciel</td>
+                            <td>Sfax</td>
+                            <td>5 stages</td>
+                            <td><span class="badge-sp badge-success">Actif</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

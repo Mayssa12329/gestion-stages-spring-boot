@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Enseignants')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar :: sidebar('enseignants')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Administration</div>
+                    <h1 class="page-title">Enseignants</h1>
+                    <p class="page-subtitle">Gérez les encadrants pédagogiques et consultez leur charge de suivi.</p>
+                </div>
+                <a href="#" class="btn-primary-sp">
+                    <i class="bi bi-plus-lg"></i> Ajouter un enseignant
+                </a>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-purple"><i class="bi bi-mortarboard"></i></div>
+                    <div>
+                        <div class="kpi-value">8</div>
+                        <div class="kpi-label">Enseignants inscrits</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="kpi-value">7</div>
+                        <div class="kpi-label">Encadrants actifs</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-blue"><i class="bi bi-person"></i></div>
+                    <div>
+                        <div class="kpi-value">32</div>
+                        <div class="kpi-label">Affectations en cours</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Annuaire des enseignants</h3>
+                        <p class="kpi-label" style="font-size: 12px;">8 résultats</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Rechercher un enseignant..."
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
+                        <select
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
+                            <option>Tous les statuts</option>
+                            <option>Disponible</option>
+                            <option>Complet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Enseignant</th>
+                            <th>Département</th>
+                            <th>Étudiants en cours</th>
+                            <th>Places restantes</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-mortarboard"></i></div>
+                                    <div>
+                                        <strong>Salma Mansour</strong>
+                                        <div style="font-size: 12px; color: #667085;">s.mansour@iit.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Informatique</td>
+                            <td>8 étudiants</td>
+                            <td>0 place</td>
+                            <td><span class="badge-sp badge-warning">Complet</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-mortarboard"></i></div>
+                                    <div>
+                                        <strong>Nadia Gharbi</strong>
+                                        <div style="font-size: 12px; color: #667085;">n.gharbi@iit.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Informatique</td>
+                            <td>5 étudiants</td>
+                            <td>3 places</td>
+                            <td><span class="badge-sp badge-success">Disponible</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-mortarboard"></i></div>
+                                    <div>
+                                        <strong>Karim Dridi</strong>
+                                        <div style="font-size: 12px; color: #667085;">k.dridi@iit.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Réseaux</td>
+                            <td>6 étudiants</td>
+                            <td>2 places</td>
+                            <td><span class="badge-sp badge-success">Disponible</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-mortarboard"></i></div>
+                                    <div>
+                                        <strong>Inès Saidi</strong>
+                                        <div style="font-size: 12px; color: #667085;">i.saidi@iit.example</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Multimédia</td>
+                            <td>4 étudiants</td>
+                            <td>4 places</td>
+                            <td><span class="badge-sp badge-success">Disponible</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

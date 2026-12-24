@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Mes étudiants')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-enseignant :: sidebar('etudiants')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-enseignant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Encadrement</div>
+                    <h1 class="page-title">Mes étudiants</h1>
+                    <p class="page-subtitle">Consultez les stagiaires qui vous sont affectés et suivez l'avancement de
+                        leur stage.</p>
+                </div>
+                <a th:href="@{/enseignant/reunions}" class="btn-primary-sp">
+                    <i class="bi bi-calendar-plus"></i> Planifier une réunion
+                </a>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-purple"><i class="bi bi-people"></i></div>
+                    <div>
+                        <div class="kpi-value">8</div>
+                        <div class="kpi-label">Étudiants affectés</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
+                    <div>
+                        <div class="kpi-value">4</div>
+                        <div class="kpi-label">Étapes à valider</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="kpi-value">4</div>
+                        <div class="kpi-label">Dossiers à jour</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Liste de mes stagiaires</h3>
+                        <p class="kpi-label" style="font-size: 12px;">8 résultats</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Rechercher un stagiaire..."
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
+                        <select
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
+                            <option>Tous les statuts</option>
+                            <option>À valider</option>
+                            <option>Validée</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Entreprise</th>
+                            <th>Sujet de stage</th>
+                            <th>Progression</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Amira Ben Salem</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-001 · Génie logiciel
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>DataNova</td>
+                            <td>Développement web</td>
+                            <td style="width: 160px;">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">65 %</div>
+                                <div style="height: 6px; background: #F2F4F7; border-radius: 99px; overflow: hidden;">
+                                    <div style="width: 65%; height: 100%; background: #5B46E5;"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Mehdi Kallel</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-004 · Génie logiciel
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>SoftLink</td>
+                            <td>Automatisation des tests</td>
+                            <td style="width: 160px;">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">40 %</div>
+                                <div style="height: 6px; background: #F2F4F7; border-radius: 99px; overflow: hidden;">
+                                    <div style="width: 40%; height: 100%; background: #16A34A;"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge-sp badge-success">Validée</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Sara Jaziri</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-007 · Réseaux</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>CloudWorks</td>
+                            <td>Migration cloud</td>
+                            <td style="width: 160px;">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">80 %</div>
+                                <div style="height: 6px; background: #F2F4F7; border-radius: 99px; overflow: hidden;">
+                                    <div style="width: 80%; height: 100%; background: #5B46E5;"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Adam Gharbi</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-009 · Réseaux</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>InfraLab</td>
+                            <td>Supervision réseau</td>
+                            <td style="width: 160px;">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;">25 %</div>
+                                <div style="height: 6px; background: #F2F4F7; border-radius: 99px; overflow: hidden;">
+                                    <div style="width: 25%; height: 100%; background: #16A34A;"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge-sp badge-success">Validée</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

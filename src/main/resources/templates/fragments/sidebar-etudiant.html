@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<body>
+    <aside class="sidebar" th:fragment="sidebar(activePage)">
+        <div>
+            <a th:href="@{/etudiant/dashboard}" class="brand">
+                <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                <div>
+                    <div class="brand-title">StagePilot</div>
+                    <div class="brand-sub">Portail des stages · IIT</div>
+                </div>
+            </a>
+
+            <div class="nav-section">Mon stage</div>
+            <ul class="nav-menu">
+                <li>
+                    <a th:href="@{/etudiant/dashboard}" class="nav-link"
+                        th:classappend="${activePage == 'dashboard'} ? ' active'">
+                        <i class="bi bi-grid"></i> Vue d'ensemble
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/etudiant/stage}" class="nav-link"
+                        th:classappend="${activePage == 'stage'} ? ' active'">
+                        <i class="bi bi-briefcase"></i> Informations du stage
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/etudiant/avancement}" class="nav-link"
+                        th:classappend="${activePage == 'avancement'} ? ' active'">
+                        <i class="bi bi-bar-chart-line"></i> Mon avancement
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/etudiant/livrables}" class="nav-link"
+                        th:classappend="${activePage == 'livrables'} ? ' active'">
+                        <i class="bi bi-file-earmark-text"></i> Mes livrables
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/etudiant/observations}" class="nav-link"
+                        th:classappend="${activePage == 'observations'} ? ' active'">
+                        <i class="bi bi-chat-left-text"></i> Observations
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="avatar-soft"><i class="bi bi-person"></i></div>
+            <div>
+                <div style="font-size: 13px; font-weight: 600;">Étudiant</div>
+                <div style="font-size: 11px; color: #667085;">Espace connecté</div>
+            </div>
+        </div>
+    </aside>
+</body>
+
+</html>

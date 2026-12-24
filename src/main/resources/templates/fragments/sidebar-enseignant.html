@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<body>
+    <aside class="sidebar" th:fragment="sidebar(activePage)">
+        <div>
+            <a th:href="@{/enseignant/dashboard}" class="brand">
+                <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+                <div>
+                    <div class="brand-title">StagePilot</div>
+                    <div class="brand-sub">Portail des stages · IIT</div>
+                </div>
+            </a>
+
+            <div class="nav-section">Encadrement</div>
+            <ul class="nav-menu">
+                <li>
+                    <a th:href="@{/enseignant/dashboard}" class="nav-link"
+                        th:classappend="${activePage == 'dashboard'} ? ' active'">
+                        <i class="bi bi-grid"></i> Vue d'ensemble
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/enseignant/etudiants}" class="nav-link"
+                        th:classappend="${activePage == 'etudiants'} ? ' active'">
+                        <i class="bi bi-people"></i> Mes étudiants
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/enseignant/reunions}" class="nav-link"
+                        th:classappend="${activePage == 'reunions'} ? ' active'">
+                        <i class="bi bi-calendar-event"></i> Réunions
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/enseignant/observations}" class="nav-link"
+                        th:classappend="${activePage == 'observations'} ? ' active'">
+                        <i class="bi bi-chat-left-text"></i> Observations
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/enseignant/validations}" class="nav-link"
+                        th:classappend="${activePage == 'validations'} ? ' active'">
+                        <i class="bi bi-check2"></i> Validations
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="avatar-soft"><i class="bi bi-person"></i></div>
+            <div>
+                <div style="font-size: 13px; font-weight: 600;">Enseignant</div>
+                <div style="font-size: 11px; color: #667085;">Espace connecté</div>
+            </div>
+        </div>
+    </aside>
+</body>
+
+</html>

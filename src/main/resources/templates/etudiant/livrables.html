@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Mes livrables')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-etudiant :: sidebar('livrables')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-etudiant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Mon stage</div>
+                    <h1 class="page-title">Mes livrables</h1>
+                    <p class="page-subtitle">Déposez les informations ou liens vers vos livrables (GitHub, Drive,
+                        rapport PDF...).</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start;">
+                <!-- Liste des livrables -->
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Livrables déposés</h3>
+                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;">2 livrables partagés</p>
+
+                    <table class="table-sp">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Étape</th>
+                                <th>Lien</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Note de cadrage</strong></td>
+                                <td>Cadrage</td>
+                                <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                            class="bi bi-link-45deg"></i> note-cadrage.pdf</a></td>
+                                <td>5 févr. 2027</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Synthèse des besoins &amp; UML</strong></td>
+                                <td>Analyse des besoins</td>
+                                <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
+                                            class="bi bi-link-45deg"></i> github.com/amira/docs</a></td>
+                                <td>19 févr. 2027</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Formulaire dépôt -->
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Déposer un livrable</h3>
+                    <p class="kpi-label"
+                        style="font-size: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #EAECF0;">
+                        Partager un nouveau lien ou document
+                    </p>
+
+                    <form action="#" method="post">
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Titre
+                                du livrable *</label>
+                            <input type="text" placeholder="Ex. Code source Sprint 1"
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étape
+                                associée *</label>
+                            <select
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                                <option>Développement</option>
+                                <option>Tests et bilan</option>
+                                <option>Cadrage</option>
+                                <option>Analyse des besoins</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Lien
+                                URL *</label>
+                            <input type="url" placeholder="https://github.com/..."
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label
+                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Description</label>
+                            <textarea rows="3" placeholder="Remarques complémentaires..."
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
+                            <i class="bi bi-upload"></i> Enregistrer le livrable
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

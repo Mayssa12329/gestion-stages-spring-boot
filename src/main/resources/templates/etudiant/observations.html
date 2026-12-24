@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Observations de mon encadrant')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-etudiant :: sidebar('observations')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-etudiant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Mon stage</div>
+                    <h1 class="page-title">Observations de mon encadrant</h1>
+                    <p class="page-subtitle">Consultez les retours et recommandations publiés par Salma Mansour.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="card-sp">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar-soft"><i class="bi bi-chat-left-text"></i></div>
+                            <div>
+                                <strong>Préciser les cas de test</strong>
+                                <div style="font-size: 12px; color: #667085;">Salma Mansour · 4 mars 2027 ·
+                                    Développement</div>
+                            </div>
+                        </div>
+                        <span class="badge-sp badge-info">Recommandation</span>
+                    </div>
+                    <p style="font-size: 14px; color: #475467; line-height: 1.6;">
+                        Bonne progression sur les contrôleurs MVC et les vues Thymeleaf. Pensez à documenter les
+                        scénarios de test avant la prochaine réunion du 8 mars.
+                    </p>
+                </div>
+
+                <div class="card-sp">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar-soft"><i class="bi bi-chat-left-text"></i></div>
+                            <div>
+                                <strong>Relier les besoins aux écrans</strong>
+                                <div style="font-size: 12px; color: #667085;">Salma Mansour · 22 févr. 2027 · Analyse
+                                    des besoins</div>
+                            </div>
+                        </div>
+                        <span class="badge-sp badge-success">Observation</span>
+                    </div>
+                    <p style="font-size: 14px; color: #475467; line-height: 1.6;">
+                        La synthèse est claire et bien structurée. L'étape d'analyse des besoins est validée.
+                    </p>
+                </div>
+
+                <div class="card-sp">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar-soft"><i class="bi bi-chat-left-text"></i></div>
+                            <div>
+                                <strong>Cadrage approuvé</strong>
+                                <div style="font-size: 12px; color: #667085;">Salma Mansour · 8 févr. 2027 · Cadrage
+                                </div>
+                            </div>
+                        </div>
+                        <span class="badge-sp badge-success">Validé</span>
+                    </div>
+                    <p style="font-size: 14px; color: #475467; line-height: 1.6;">
+                        Le périmètre du stage et le planning prévisionnel sont validés. Vous pouvez passer à l'analyse
+                        des besoins.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

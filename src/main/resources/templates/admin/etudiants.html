@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Étudiants')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar :: sidebar('etudiants')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Administration</div>
+                    <h1 class="page-title">Étudiants</h1>
+                    <p class="page-subtitle">Consultez les dossiers étudiants et gérez les affectations aux encadrants.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a th:href="@{/admin/affectations/nouvelle}" class="btn-outline-sp">
+                        <i class="bi bi-link-45deg"></i> Nouvelle affectation
+                    </a>
+                    <a href="#" class="btn-primary-sp">
+                        <i class="bi bi-plus-lg"></i> Ajouter un étudiant
+                    </a>
+                </div>
+            </div>
+
+            <div class="kpi-grid-3">
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-purple"><i class="bi bi-person"></i></div>
+                    <div>
+                        <div class="kpi-value">48</div>
+                        <div class="kpi-label">Étudiants inscrits</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
+                    <div>
+                        <div class="kpi-value">42</div>
+                        <div class="kpi-label">Avec encadrant</div>
+                    </div>
+                </div>
+                <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
+                    <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
+                    <div>
+                        <div class="kpi-value">6</div>
+                        <div class="kpi-label">Sans encadrant</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-sp">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 700;">Dossiers étudiants</h3>
+                        <p class="kpi-label" style="font-size: 12px;">48 résultats</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Rechercher un étudiant..."
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
+                        <select
+                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
+                            <option>Toutes les affectations</option>
+                            <option>Affecté</option>
+                            <option>À affecter</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="table-sp">
+                    <thead>
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Filière</th>
+                            <th>Entreprise</th>
+                            <th>Encadrant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Amira Ben Salem</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-001</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Génie logiciel</td>
+                            <td>DataNova</td>
+                            <td>Salma Mansour</td>
+                            <td><span class="badge-sp badge-success">Affecté</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Youssef Trabelsi</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-002</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Génie logiciel</td>
+                            <td>TechBridge</td>
+                            <td style="color: #667085;">Non affecté</td>
+                            <td><span class="badge-sp badge-warning">À affecter</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Lina Haddad</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-003</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Multimédia</td>
+                            <td>Studio Pixel</td>
+                            <td>Nadia Gharbi</td>
+                            <td><span class="badge-sp badge-success">Affecté</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Mehdi Kallel</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-004</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Génie logiciel</td>
+                            <td>SoftLink</td>
+                            <td>Salma Mansour</td>
+                            <td><span class="badge-sp badge-success">Affecté</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Nour Ben Ali</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-005</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Systèmes et réseaux</td>
+                            <td>CloudWorks</td>
+                            <td style="color: #667085;">Non affecté</td>
+                            <td><span class="badge-sp badge-warning">À affecter</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                                    <div>
+                                        <strong>Sami Ayadi</strong>
+                                        <div style="font-size: 12px; color: #667085;">IIT-2027-006</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>Systèmes et réseaux</td>
+                            <td>InfraLab</td>
+                            <td style="color: #667085;">Non affecté</td>
+                            <td><span class="badge-sp badge-warning">À affecter</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>
