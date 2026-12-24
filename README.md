@@ -1,77 +1,122 @@
-﻿# Gestion des stages — Spring Boot (couche métier)
+﻿# Gestion des stages — Spring Boot (couche métier + persistance)
 
-Application **Spring Boot / Maven** pour la gestion des stages et le suivi des étudiants (IIT).  
-Ce dépôt contient **uniquement la couche métier** : modèle de domaine (`domain`) et services métier (`service`), sans couche web/REST ni persistance (pas de base de données, pas de données statiques).
+Application **Spring Boot / Maven** pour la gestion des stages et le suivi des étudiants (IIT).
+Ce dépôt contient la **couche métier** (`entites`, `services`) et sa **persistance** (`repositories` + Spring Data JPA / Hibernate) sur une base **PostgreSQL**. Aucune couche web/REST, aucune base en mémoire et aucune donnée statique : les données vivent dans PostgreSQL.
+
+> 📘 **Développeurs :** l'architecture détaillée (rôle des packages, description de chaque entité JPA, conventions, bonnes pratiques et guide de contribution) est décrite dans [STRUCTURE.md](STRUCTURE.md).
 
 ## Objectif
 
-Fournir les règles métier et les opérations principales autour du cycle de vie d'un stage : affectation, suivi (réunions, observations, avancements, livrables), gestion des candidatures/offres et consultation de statistiques.
+Fournir les règles métier et les opérations principales autour du cycle de vie d'un stage : affectation, suivi (réunions, observations, avancements, livrables), gestion des candidatures/offres et consultation de statistiques — le tout persisté en base de données.
+
+## Architecture (multi-couches)
+
+```text
+Controller (absent ici)  →  Service (@Service)  →  Repository (Spring Data JPA)  →  PostgreSQL
+```
+
+- **`entites`** : entités JPA du cœur métier portant les règles (+ les énumérations `StatutStage`, `StatutOffre`, `StatutCandidature`).
+- **`repositories`** : interfaces `JpaRepository` (implémentations générées par Spring).
+- **`services`** : services métier `@Transactional` orchestrant le domaine et la persistance.
+- **`exceptions`** : `RegleMetierException`, levée lorsqu'une règle métier est violée.
 
 ## Fonctionnalités (couche métier)
 
-- **Étudiant (`EtudiantService`)** : consulter les offres disponibles, postuler à une offre (création d'une candidature).
-- **Enseignant (`EnseignantService`)** : planifier/annuler une réunion, saisir une observation (éventuellement liée à une réunion), ajouter une recommandation, consulter les stages suivis.
-- **Administration (`AdministrateurService`)** : affecter un enseignant encadrant à un stage, consulter des statistiques (stages en cours, terminés, sans encadrant, total).
-- **Stage (`StageService`)** : définir la période, ajouter un avancement/livrable, terminer ou annuler un stage.
-- **Candidature (`CandidatureService`)** : accepter ou refuser une candidature (avec mise à jour du statut de l'offre/stage selon les règles).
+- **Étudiant (`EtudiantService`)** : consulter les offres ouvertes, suivre son stage actif, déclarer un avancement, déposer un livrable, consulter les observations.
+- **Enseignant (`EnseignantService`)** : planifier/modifier/annuler une réunion, saisir une observation (éventuellement liée à une réunion), ajouter une recommandation, gérer les étapes de progression.
+- **Administration (`AdministrateurService`)** : affecter un enseignant encadrant, consulter les statistiques (stages en cours, terminés, sans encadrant, total) calculées en base.
+- **Stage (`StageService`)** : définir la période, ajouter un avancement/un livrable, terminer ou annuler un stage.
+- **Candidature (`CandidatureService`)** : postuler à une offre, accepter ou refuser une candidature (création du stage à l'acceptation).
 
 Les règles sont portées par le domaine (ex. `Stage`, `RegleMetierException`) : contrôles de cohérence (période valide, stage actif/clôturé, pourcentage d'avancement 0–100, réunion passée non annulable, etc.).
+
+## Authentification — état actuel ❌
+
+L'**authentification n'est pas implémentée** dans ce dépôt :
+
+- le champ `motDePasse` existe dans l'entité `Utilisateur` (et est bien persisté en base), mais la méthode `sAuthentifier(...)` du diagramme de classes n'est **pas codée** ;
+- aucune dépendance **Spring Security** n'est présente ;
+- la connexion, les sessions et la gestion des rôles relèvent d'une **couche ultérieure**.
+
+C'est un choix de périmètre assumé : ce dépôt couvre la **couche métier + persistance** (rôle « Étudiant 3 »).
 
 ## Stack technique
 
 - Java 17
-- Spring Boot 3.3.5 (`spring-boot-starter`)
-- Maven (wrapper non inclus, Maven système requis)
-- Tests : JUnit 5 / Spring Boot Test (`mvn test`)
-- Docker / Docker Compose (build + exécution du jar)
+- Spring Boot 3.3.5
+  - `spring-boot-starter-data-jpa` (JPA + Hibernate)
+  - driver `org.postgresql:postgresql`
+- Maven 3.9+
+- PostgreSQL 16 (via Docker Compose)
+- Tests : JUnit 5 / AssertJ / Spring Boot Test (`mvn test`)
 
 ## Structure du projet
 
 ```text
 gestion-stages/
 ├── pom.xml
-├── Dockerfile
-├── docker-compose.yml
+├── Dockerfile                       # Build Maven + exécution du jar
+├── docker-compose.yml               # Services « db » (PostgreSQL) et « app »
+├── docker/initdb/01-init.sql        # Création de la base de tests au 1er démarrage
 ├── README.md
 └── src/
     ├── main/
     │   ├── java/tn/iit/stages/
     │   │   ├── GestionStagesApplication.java      # Point d'entrée Spring Boot
-    │   │   ├── domain/                             # Modèle métier (entités + règles)
-    │   │   │   ├── RegleMetierException.java
-    │   │   │   ├── utilisateur/                    # Utilisateur, Etudiant, Enseignant, Administrateur
-    │   │   │   ├── entreprise/                     # Entreprise
-    │   │   │   ├── candidature/                    # OffreStage, Candidature, StatutOffre, StatutCandidature
-    │   │   │   └── stage/                          # Stage, Reunion, Observation, Avancement, Livrable,
-    │   │   │                                       # EtapeProgression, Recommandation, StatutStage
-    │   │   └── service/                            # Services Spring (@Service)
-    │   │       ├── EtudiantService.java
-    │   │       ├── EnseignantService.java
-    │   │       ├── AdministrateurService.java
-    │   │       ├── StageService.java
-    │   │       └── CandidatureService.java
+    │   │   ├── entites/                            # Entités JPA + enums (à plat)
+    │   │   │   ├── Utilisateur.java                # abstrait (JOINED) → Etudiant, Enseignant, Administrateur
+    │   │   │   ├── Entreprise.java
+    │   │   │   ├── OffreStage.java · Candidature.java
+    │   │   │   ├── Stage.java                      # agrégat central
+    │   │   │   ├── Reunion.java · Observation.java · Recommandation.java
+    │   │   │   ├── Avancement.java · Livrable.java · EtapeProgression.java
+    │   │   │   └── StatutStage.java · StatutOffre.java · StatutCandidature.java
+    │   │   ├── repositories/                       # Repositories Spring Data JPA
+    │   │   │   ├── EtudiantRepository.java
+    │   │   │   ├── EnseignantRepository.java
+    │   │   │   ├── AdministrateurRepository.java
+    │   │   │   ├── EntrepriseRepository.java
+    │   │   │   ├── OffreStageRepository.java
+    │   │   │   ├── CandidatureRepository.java
+    │   │   │   └── StageRepository.java
+    │   │   ├── services/                           # Services Spring (@Service, @Transactional)
+    │   │   │   ├── EtudiantService.java
+    │   │   │   ├── EnseignantService.java
+    │   │   │   ├── AdministrateurService.java
+    │   │   │   ├── StageService.java
+    │   │   │   └── CandidatureService.java
+    │   │   └── exceptions/                         # RegleMetierException (erreurs métier)
     │   └── resources/
-    │       └── application.properties
+    │       └── application.properties              # DataSource PostgreSQL + JPA
     └── test/
-        └── java/tn/iit/stages/service/
-            └── StageServiceTest.java               # Tests de la couche métier
+        ├── java/tn/iit/stages/services/
+        │   └── StageServiceTest.java               # Test de persistance / intégration
+        └── resources/
+            └── application.properties              # Base PostgreSQL dédiée aux tests
 ```
 
 ## Modèle de domaine (aperçu)
 
-- **Utilisateur** (abstrait) → `Etudiant`, `Enseignant`, `Administrateur`.
+- **Utilisateur** (abstrait, héritage JPA `JOINED`) → `Etudiant`, `Enseignant`, `Administrateur`.
 - **Entreprise** publie des `OffreStage`.
 - **Candidature** relie un `Etudiant` à une `OffreStage` (statut de candidature/offre).
-- **Stage** (agrégat central) relie `Etudiant`, `Entreprise` et éventuellement un `Enseignant` encadrant ; il contient par composition les éléments de suivi : `Reunion`, `Observation`, `Avancement`, `Livrable`, `EtapeProgression` (et `Recommandation`). Statut : `EN_ATTENTE_AFFECTATION`, `EN_COURS`, `TERMINE`, `ANNULE`.
+- **Stage** (agrégat central) relie `Etudiant`, `Entreprise` et éventuellement un `Enseignant` encadrant ; il contient par composition (`cascade = ALL`, `orphanRemoval`) ses éléments de suivi : `Reunion`, `Observation`, `Avancement`, `Livrable`, `EtapeProgression` (et `Recommandation`). Statut : `EN_ATTENTE_AFFECTATION`, `EN_COURS`, `TERMINE`, `ANNULE`.
+
+Conventions JPA utilisées : clés `@GeneratedValue(strategy = IDENTITY)`, relations `@ManyToOne(fetch = LAZY)`, énumérations persistées en chaîne (`@Enumerated(EnumType.STRING)`) et requêtes dérivées du nom de méthode ou JPQL (`@Query`).
 
 ## Prérequis
 
 - JDK 17+
 - Maven 3.9+ (ou utiliser Docker)
+- PostgreSQL 16 accessible (le plus simple : le service `db` de `docker compose`)
 
 ## Lancer les tests
 
+Les tests de persistance s'exécutent sur la base PostgreSQL `gestion_stages_test`.
+Démarrez d'abord la base (elle crée automatiquement la base de tests via `docker/initdb/01-init.sql`) puis lancez les tests :
+
 ```bash
+docker compose up -d db
 mvn test
 ```
 
@@ -87,13 +132,22 @@ mvn clean package
 docker compose up --build
 ```
 
-Le `Dockerfile` réalise un build Maven puis exécute le jar (`eclipse-temurin:17-jre-alpine`).  
-*Note : le projet étant une librairie de couche métier (sans API web), l'exécution du jar démarre simplement le contexte Spring.*
+Le `docker-compose.yml` démarre PostgreSQL (`db`, avec `healthcheck`) puis l'application (`app`, qui ne démarre qu'une fois la base prête). Le `Dockerfile` réalise un build Maven puis exécute le jar (`eclipse-temurin:17-jre-alpine`).
+*Note : le projet étant une librairie de couche métier + persistance (sans API web), l'exécution du jar démarre le contexte Spring et se connecte à PostgreSQL.*
 
 ## Branches
 
 - `main` : branche principale.
 - `feature/couche_métier` : développement de la couche métier.
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [README.md](README.md) | Présentation, architecture, fonctionnalités, prérequis et démarrage rapide (ce fichier). |
+| [STRUCTURE.md](STRUCTURE.md) | Architecture détaillée pour les développeurs : arborescence commentée, description **entité par entité**, énumérations, repositories/services, conventions JPA, guide de contribution et correspondance avec les diagrammes. |
+
+Rappel des packages du code (`src/main/java/tn/iit/stages/`) : `entites/` (entités JPA + enums), `repositories/`, `services/`, `exceptions/`.
 
 ## Auteurs / Contexte
 
