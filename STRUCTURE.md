@@ -11,8 +11,8 @@
 | Dans le périmètre ✅ | Hors périmètre ❌ (étapes suivantes) |
 | --- | --- |
 | Entités JPA du cœur (`entites`) | Couche web / REST / IHM |
-| Services métier (`services`) | Authentification (`Utilisateur.sAuthentifier`) |
-| Repositories Spring Data JPA (`repositories`) | Sécurité / rôles applicatifs |
+| Services métier (`services`) | Sécurité applicative (Spring Security, JWT, sessions) |
+| Authentification des acteurs (`Utilisateur.sAuthentifier`) | IHM / écrans de connexion |
 | Persistance **PostgreSQL** (Docker + Compose) | Données statiques ou base en mémoire (volontairement absentes) |
 | Tests de persistance / intégration (`mvn test`) | — |
 
@@ -60,8 +60,8 @@ gestion-stages/
     │   │   │   ├── Reunion.java · Observation.java · Recommandation.java
     │   │   │   ├── Avancement.java · Livrable.java · EtapeProgression.java
     │   │   │   └── StatutStage.java · StatutOffre.java · StatutCandidature.java   # énumérations
-    │   │   ├── repositories/                    # ── Couche persistance (Spring Data JPA)
-    │   │   ├── services/                        # ── Couche application (services @Transactional)
+    │   │   ├── repositories/                    # ── Couche persistance : 8 repositories Spring Data JPA
+    │   │   ├── services/                        # ── Couche application : 6 services @Transactional
     │   │   └── exceptions/                      # ── RegleMetierException (erreurs métier)
     │   └── resources/
     │       └── application.properties           # DataSource PostgreSQL + JPA (Hibernate)
@@ -132,7 +132,7 @@ Entité **abstraite**, stratégie d'héritage **`JOINED`** (une table par classe
 
 - Constructeur sans argument **`protected`** (requis par JPA) + constructeur métier `protected`.
 - Méthode abstraite `getRole()` ; `getNomComplet()`.
-- ⚠️ **`sAuthentifier(...)` du diagramme de classes n'est pas implémentée ici** : l'authentification relève d'une couche ultérieure.
+- ✅ `sAuthentifier(String email, String motDePasse)` — vérifie que l'email (insensible à la casse) et le mot de passe correspondent ; **socle de l'authentification des acteurs** (voir `AuthentificationService`).
 
 #### `Etudiant` — `entites/Etudiant.java`
 Discriminant `ETUDIANT`. Champs propres : `filiere String(50)`, `niveau String(20)`. `getRole()` → `"ETUDIANT"`.
@@ -223,6 +223,7 @@ Tous étendent `JpaRepository<Entité, Long>` (CRUD + pagination offerts gratuit
 
 | Repository | Méthodes personnalisées |
 | --- | --- |
+| `UtilisateurRepository` | `findByEmail` (**authentification**), `existsByEmail` |
 | `EtudiantRepository` | `findByEmail`, `findByFiliere` |
 | `EnseignantRepository` | `findBySpecialite` |
 | `AdministrateurRepository` | *(hérite uniquement du CRUD)* |
@@ -248,6 +249,7 @@ des **query methods** dérivées du nom, et des requêtes **JPQL** explicites vi
 | `AdministrateurService` | `StageRepository` | Affectations + statistiques |
 | `StageService` | *(aucune)* | Transitions du cycle de vie du `Stage` |
 | `CandidatureService` | `CandidatureRepository`, `StageRepository` | Dépôt / validation des candidatures |
+| `AuthentificationService` | `UtilisateurRepository` | Authentification des acteurs (email + mot de passe) |
 
 ### `EtudiantService`
 - `consulterOffresOuvertes()` *(lecture)* — offres `OUVERTE` non expirées.
@@ -274,6 +276,10 @@ Façade des transitions d'agrégat : `definirPeriode`, `ajouterAvancement`, `ajo
 - `postuler(etudiant, offre, lienCV)` — vérifie que l'offre est ouverte et qu'il n'y a pas de doublon.
 - `validerCandidature(candidature)` — accepte la candidature **et crée le `Stage`** associé.
 - `refuserCandidature(candidature)`.
+
+### `AuthentificationService`
+- `authentifier(email, motDePasse)` *(lecture)* — retrouve l'acteur par email (`UtilisateurRepository.findByEmail`), vérifie le mot de passe via `Utilisateur.sAuthentifier(...)`, et renvoie l'utilisateur (dont le `getRole()` indique l'acteur). Lève `RegleMetierException` (« Email ou mot de passe incorrect ») si l'email est inconnu ou le mot de passe erroné.
+- Couvre le cas d'utilisation **« S'authentifier »**, commun à l'Administrateur, l'Enseignant encadrant et l'Étudiant stagiaire.
 
 ---
 
@@ -356,7 +362,7 @@ docker compose up --build
 
 | Cas d'utilisation (diagramme) | Implémentation |
 | --- | --- |
-| S'authentifier | *(hors périmètre — couche ultérieure)* |
+| S'authentifier | `AuthentificationService.authentifier` + `Utilisateur.sAuthentifier` (+ `UtilisateurRepository.findByEmail`) |
 | Administrateur · Gérer les étudiants / enseignants / entreprises / offres | CRUD via les `*Repository` (pas encore de service dédié) |
 | Administrateur · Affecter un enseignant à un étudiant | `AdministrateurService.affecterEnseignant` |
 | Administrateur · Consulter les stages et les statistiques | `AdministrateurService.consulterStatistiques` + `StageRepository` |
@@ -376,6 +382,7 @@ docker compose up --build
 Le diagramme de classes répartit les opérations sur les entités. Dans le code, elles sont **réparties en deux** :
 - **règles & transitions d'état** → dans les entités du `entites` (ex. `Stage.terminer()`, `Candidature.accepter()`) ;
 - **orchestration & persistance** → dans les `services` (ex. `EtudiantService.declarerAvancement`, `EnseignantService.planifierReunion`).
+L'authentification suit exactement ce schéma : règle dans `Utilisateur.sAuthentifier(...)`, orchestration dans `AuthentificationService.authentifier(...)`.
 Cette séparation (domaine riche + services applicatifs) est conforme au cours « Architectures logicielles ».
 
 ---
@@ -411,6 +418,6 @@ Cette séparation (domaine riche + services applicatifs) est conforme au cours �
 ## 13. Limites & prochaines étapes
 
 - **Couche web absente** : ajouter des `@RestController` (ou une IHM) au-dessus des `services`, + gestion centralisée des erreurs (`RegleMetierException` → HTTP 400).
-- **Authentification / sécurité** non implémentées (`Utilisateur.sAuthentifier`).
+- **Sécurité applicative** à renforcer : mots de passe hachés (BCrypt), Spring Security, sessions/JWT (l'authentification `Utilisateur.sAuthentifier` est fournie).
 - **CRUD administratif** (étudiants, enseignants, entreprises, offres) à exposer via des services dédiés.
 - **Migrations de schéma** : remplacer `ddl-auto=update` par Flyway/Liquibase en production.

@@ -30,15 +30,20 @@ Controller (absent ici)  →  Service (@Service)  →  Repository (Spring Data J
 
 Les règles sont portées par le domaine (ex. `Stage`, `RegleMetierException`) : contrôles de cohérence (période valide, stage actif/clôturé, pourcentage d'avancement 0–100, réunion passée non annulable, etc.).
 
-## Authentification — état actuel ❌
+## Authentification des acteurs ✅
 
-L'**authentification n'est pas implémentée** dans ce dépôt :
+L'authentification est **implémentée** côté couche métier, pour **tous les acteurs** (Administrateur, Enseignant encadrant, Étudiant stagiaire), conformément au cas d'utilisation « S'authentifier » et à la méthode `Utilisateur.sAuthentifier(email, motDePasse)` du diagramme de classes.
 
-- le champ `motDePasse` existe dans l'entité `Utilisateur` (et est bien persisté en base), mais la méthode `sAuthentifier(...)` du diagramme de classes n'est **pas codée** ;
-- aucune dépendance **Spring Security** n'est présente ;
-- la connexion, les sessions et la gestion des rôles relèvent d'une **couche ultérieure**.
+- `Utilisateur` (classe mère) expose `sAuthentifier(email, motDePasse)` ;
+- `UtilisateurRepository.findByEmail(email)` retrouve l'acteur par son email ;
+- `AuthentificationService.authentifier(email, motDePasse)` orchestre le contrôle et renvoie l'utilisateur, ou lève `RegleMetierException` (« Email ou mot de passe incorrect »).
 
-C'est un choix de périmètre assumé : ce dépôt couvre la **couche métier + persistance** (rôle « Étudiant 3 »).
+```java
+Utilisateur acteur = authentificationService.authentifier("mayssa@iit.tn", "secret");
+String role = acteur.getRole(); // "Etudiant", "Enseignant" ou "Administrateur"
+```
+
+> Limite assumée : les mots de passe sont stockés **en clair** (champ `motDePasse`). Une évolution consisterait à les **hacher** (BCrypt) et à ajouter **Spring Security** — hors périmètre de la couche métier.
 
 ## Stack technique
 
@@ -72,6 +77,7 @@ gestion-stages/
     │   │   │   ├── Avancement.java · Livrable.java · EtapeProgression.java
     │   │   │   └── StatutStage.java · StatutOffre.java · StatutCandidature.java
     │   │   ├── repositories/                       # Repositories Spring Data JPA
+    │   │   │   ├── UtilisateurRepository.java      # findByEmail (authentification)
     │   │   │   ├── EtudiantRepository.java
     │   │   │   ├── EnseignantRepository.java
     │   │   │   ├── AdministrateurRepository.java
@@ -84,7 +90,8 @@ gestion-stages/
     │   │   │   ├── EnseignantService.java
     │   │   │   ├── AdministrateurService.java
     │   │   │   ├── StageService.java
-    │   │   │   └── CandidatureService.java
+    │   │   │   ├── CandidatureService.java
+    │   │   │   └── AuthentificationService.java    # authentifier(email, mot de passe)
     │   │   └── exceptions/                         # RegleMetierException (erreurs métier)
     │   └── resources/
     │       └── application.properties              # DataSource PostgreSQL + JPA
