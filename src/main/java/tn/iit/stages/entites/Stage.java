@@ -161,6 +161,41 @@ public class Stage {
         return observation;
     }
 
+    public void modifier(String sujet, Entreprise entreprise) {
+        verifierModifiable();
+        this.sujet = obligatoire(sujet, "sujet");
+        this.entreprise = entreprise;
+    }
+
+    public void verifierModifiable() {
+        verifier(!estCloture(), "Ce stage est clôturé");
+    }
+
+    public void retirerObservation(Observation observation) {
+        verifierModifiable();
+        observations.remove(observation);
+    }
+
+    /** Utilisé avant la suppression du stage : les observations référencent les réunions. */
+    public void viderObservations() {
+        observations.clear();
+    }
+
+    public void retirerAvancement(Avancement avancement) {
+        verifierModifiable();
+        avancements.remove(avancement);
+    }
+
+    public void retirerLivrable(Livrable livrable) {
+        verifierModifiable();
+        livrables.remove(livrable);
+    }
+
+    public void retirerEtape(EtapeProgression etape) {
+        verifierModifiable();
+        etapes.remove(etape);
+    }
+
     private void verifierActif() {
         verifier(estActif(), "Le stage n'est pas en cours");
     }

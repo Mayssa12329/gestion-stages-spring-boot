@@ -15,8 +15,13 @@ import tn.iit.stages.exceptions.RegleMetierException;
  *   <li>{@link RegleMetierException} (ex. identifiants incorrects) → {@code 401 Unauthorized} ;</li>
  *   <li>{@link MethodArgumentNotValidException} (données d'entrée invalides) → {@code 400 Bad Request}.</li>
  * </ul>
+ *
+ * <p>Limité au package {@code controleurs} (endpoint d'authentification {@code /auth}) afin de
+ * ne pas entrer en conflit avec le {@code GlobalExceptionHandler} de l'API REST
+ * ({@code controllers}, endpoints {@code /api}) qui traduit les mêmes exceptions
+ * avec des codes adaptés à l'API ({@code 409} pour une règle métier).</p>
  */
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "tn.iit.stages.controleurs")
 public class GestionnaireExceptions {
 
     @ExceptionHandler(RegleMetierException.class)

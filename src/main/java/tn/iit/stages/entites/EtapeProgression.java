@@ -1,5 +1,6 @@
 package tn.iit.stages.entites;
 
+import static tn.iit.stages.exceptions.RegleMetierException.obligatoire;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -50,6 +51,10 @@ public class EtapeProgression {
         verifier(!validee, "Étape déjà validée");
         this.validee = true;
         this.dateValidation = LocalDate.now();
+    }
+
+    public void renommer(String libelle) {
+        this.libelle = obligatoire(libelle, "libellé");
     }
 
     public Long getId() { return id; }

@@ -16,5 +16,6 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long> 
 
     List<Candidature> findByEtudiantId(Long etudiantId);
 
+    boolean existsByOffre(OffreStage offre);
     long countByStatut(StatutCandidature statut);
 }

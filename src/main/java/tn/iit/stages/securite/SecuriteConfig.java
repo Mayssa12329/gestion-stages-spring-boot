@@ -55,6 +55,9 @@ public class SecuriteConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(requetes -> requetes
                     .requestMatchers("/auth/login").permitAll()
+                    // API REST métier (module offres/candidatures) : l'identité est vérifiée par /api/auth/login,
+                    // les autres endpoints /api/** restent accessibles (conception de la branche taches_emna)
+                    .requestMatchers("/api/**").permitAll()
                     // Autorisation par rôle (prête pour les futurs endpoints métier, convention d'URL)
                     .requestMatchers("/admin/**").hasRole("ADMIN")
                     .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")

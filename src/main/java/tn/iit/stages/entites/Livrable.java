@@ -1,5 +1,6 @@
 package tn.iit.stages.entites;
 
+import static tn.iit.stages.exceptions.RegleMetierException.obligatoire;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -45,6 +46,11 @@ public class Livrable {
         this.titre = titre;
         this.lien = lien;
         this.dateDepot = LocalDate.now();
+    }
+
+    public void modifier(String titre, String lien) {
+        this.titre = obligatoire(titre, "titre");
+        this.lien = obligatoire(lien, "lien");
     }
 
     public Long getId() { return id; }
