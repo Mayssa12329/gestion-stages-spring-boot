@@ -1,3 +1,4 @@
+
 package tn.iit.stages.securite;
 
 import org.springframework.context.annotation.Bean;
@@ -20,13 +21,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *   <li>aucune session serveur ({@link SessionCreationPolicy#STATELESS}) ;</li>
  *   <li>CSRF désactivé : il ne s'applique pas aux API sans cookie de session ;</li>
  *   <li>seule la connexion {@code /auth/login} est publique, tout le reste exige un JWT valide ;</li>
+ *   <li>autorisation <b>par rôle</b> prête pour les endpoints métier (convention d'URL : {@code /admin/**},
+ *       {@code /enseignant/**}, {@code /etudiant/**}) ;</li>
  *   <li>requête non authentifiée → <b>401</b> (et non 403) via l'{@code AuthenticationEntryPoint} ;</li>
  *   <li>mots de passe hachés avec BCrypt.</li>
  * </ul>
  *
- * <p>Pour restreindre un futur endpoint par rôle, ajouter une règle ici, par exemple
- * {@code .requestMatchers("/admin/**").hasRole("ADMIN")} — les rôles portés par le jeton
- * sont {@code ADMIN}, {@code ENSEIGNANT} et {@code ETUDIANT}.</p>
+ * <p>Les rôles portés par le jeton sont {@code ADMIN}, {@code ENSEIGNANT} et {@code ETUDIANT}.
+ * Il suffit de nommer les contrôleurs sous ces préfixes pour que l'autorisation s'applique.</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -51,6 +53,10 @@ public class SecuriteConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(requetes -> requetes
                     .requestMatchers("/auth/login").permitAll()
+                    // Autorisation par rôle (prête pour les futurs endpoints métier, convention d'URL)
+                    .requestMatchers("/admin/**").hasRole("ADMIN")
+                    .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")
+                    .requestMatchers("/etudiant/**").hasRole("ETUDIANT")
                     .anyRequest().authenticated())
             // Accès sans jeton valide → 401 Unauthorized (au lieu du 403 par défaut)
             .exceptionHandling(gestion -> gestion

@@ -52,7 +52,7 @@ String role = acteur.getRole(); // "Etudiant", "Enseignant" ou "Administrateur"
 
 L'API REST d'authentification est protégée par **Spring Security** en mode **stateless** (jeton **JWT**) : aucune session n'est créée côté serveur, ce qui convient à un front **CSR** (Angular / React) qui envoie l'en-tête `Authorization: Bearer <token>`.
 
-- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**. Une requête non authentifiée renvoie **401** (via l'`AuthenticationEntryPoint`).
+- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**. Une requête non authentifiée renvoie **401** (via l'`AuthenticationEntryPoint`). L'**autorisation par rôle** est déjà branchée sur la convention d'URL `/admin/**` (ADMIN), `/enseignant/**` (ENSEIGNANT), `/etudiant/**` (ETUDIANT).
 - **`JwtService`** : génère (sujet = email, `role`) et valide les jetons signés en **HMAC-SHA** (`jjwt`).
 - **`JwtAuthenticationFilter`** : lit l'en-tête `Authorization`, valide le jeton et place l'utilisateur authentifié dans le contexte de sécurité.
 - **`AuthentificationController`** : `POST /auth/login` (public) renvoie `{ "token": "...", "role": "..." }` ; `GET /auth/profil` (protégé) renvoie l'email et le rôle lus dans le jeton.
@@ -74,7 +74,7 @@ curl -i http://localhost:8080/auth/profil
 # → HTTP/1.1 401 Unauthorized
 ```
 
-> Répartition des rôles (portés par le jeton) : `ADMIN`, `ENSEIGNANT`, `ETUDIANT`. Pour restreindre un endpoint par rôle, ajouter une règle dans `SecuriteConfig` (ex. `.requestMatchers("/admin/**").hasRole("ADMIN")`).
+> Répartition des rôles (portés par le jeton `role`, exposés en `ROLE_*`) : `ADMIN`, `ENSEIGNANT`, `ETUDIANT`. Les règles d'autorisation sont **déjà en place** : tout contrôleur mappé sous `/admin/**`, `/enseignant/**` ou `/etudiant/**` est automatiquement réservé au rôle correspondant (sinon, un utilisateur authentifié mais de mauvais rôle reçoit **403**).
 
 Configuration (`application.properties`) :
 
