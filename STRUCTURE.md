@@ -66,15 +66,19 @@ gestion-stages/
     │   │   │   └── StatutStage.java · StatutOffre.java · StatutCandidature.java   # énumérations
     │   │   ├── repositories/                    # ── Couche persistance : 8 repositories Spring Data JPA
     │   │   ├── services/                        # ── Couche application : 6 services @Transactional
-    │   │   ├── securite/                        # ── Sécurité JWT : JwtService, JwtAuthenticationFilter, SecuriteConfig
+    │   │   ├── securite/                        # ── Sécurité JWT : JwtService, JwtAuthenticationFilter, GestionnaireErreursSecurite, SecuriteConfig
     │   │   ├── controleurs/                     # ── API REST : AuthentificationController, GestionnaireExceptions
     │   │   ├── dto/                             # ── Objets d'échange : Demande/ReponseAuthentification, ReponseProfil
     │   │   └── exceptions/                      # ── RegleMetierException (erreurs métier)
     │   └── resources/
     │       └── application.properties           # DataSource PostgreSQL + JPA (Hibernate) + securite.jwt.*
     └── test/
-        ├── java/tn/iit/stages/services/
-        │   └── StageServiceTest.java            # Test de persistance / intégration
+        ├── java/tn/iit/stages/
+        │   ├── services/
+        │   │   ├── StageServiceTest.java         # Test de persistance / intégration
+        │   │   └── AuthentificationServiceTest.java # Authentification métier + BCrypt
+        │   └── securite/
+        │       └── SecuriteAuthentificationTest.java # Sécurité JWT (MockMvc) : 200/400/401/403
         └── resources/
             └── application.properties           # BDD PostgreSQL dédiée aux tests
 ```
@@ -296,7 +300,8 @@ Mode **stateless** (jeton **JWT**), adapté à un front **CSR** (Angular / React
 
 | Élément | Rôle |
 | --- | --- |
-| `SecuriteConfig` | `SecurityFilterChain` : `STATELESS`, **CSRF désactivé**, `/auth/login` public, reste authentifié, **401** si non authentifié (`AuthenticationEntryPoint`), **autorisation par rôle** branchée sur `/admin/**`→ADMIN, `/enseignant/**`→ENSEIGNANT, `/etudiant/**`→ETUDIANT ; bean `PasswordEncoder` = **BCrypt**. |
+| `SecuriteConfig` | `SecurityFilterChain` : `STATELESS`, **CSRF désactivé**, `/auth/login` public, reste authentifié, **401** si non authentifié et **403** si rôle insuffisant (via `GestionnaireErreursSecurite`), **autorisation par rôle** branchée sur `/admin/**`→ADMIN, `/enseignant/**`→ENSEIGNANT, `/etudiant/**`→ETUDIANT ; bean `PasswordEncoder` = **BCrypt**. |
+| `GestionnaireErreursSecurite` | `AuthenticationEntryPoint` + `AccessDeniedHandler` : renvoie les erreurs de sécurité en JSON `{"erreur":"..."}` — **401** (« Authentification requise ») et **403** (« Accès refusé ») — cohérent avec `GestionnaireExceptions`. |
 | `JwtService` | Génère (sujet = email, `role`) et valide les jetons signés **HMAC-SHA** (`jjwt`). Config `securite.jwt.secret` / `securite.jwt.expiration-ms`. |
 | `JwtAuthenticationFilter` | `OncePerRequestFilter` : lit `Authorization: Bearer`, valide le JWT, place l'utilisateur dans le `SecurityContextHolder` (autorité `ROLE_<rôle>`). |
 | `AuthentificationController` | `POST /auth/login` (public) → `{ "token": "...", "role": "..." }` ; `GET /auth/profil` (protégé) → `{ "email": "...", "role": "..." }` lu dans le jeton. |

@@ -25,8 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Test d'intégration de la sécurité JWT (chaîne de filtres Spring Security réelle).
  *
  * <p>Vérifie la connexion ({@code POST /auth/login}) : contrôle des identifiants
- * et de l'entrée (200 / 401 / 400), puis l'accès protégé {@code GET /auth/profil}
- * avec et sans jeton.</p>
+ * et de l'entrée (200 / 401 / 400), l'accès protégé {@code GET /auth/profil}
+ * avec/sans jeton, et l'<b>autorisation par rôle</b> (jeton valide mais rôle
+ * insuffisant → 403).</p>
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -62,10 +63,11 @@ class SecuriteAuthentificationTest {
     }
 
     @Test
-    @DisplayName("Mauvais mot de passe : POST /auth/login -> 401")
+    @DisplayName("Mauvais mot de passe : POST /auth/login -> 401 + message JSON")
     void connexionRefusee() throws Exception {
         mockMvc.perform(connexion("mauvais"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erreur").isNotEmpty());
     }
 
     @Test
@@ -78,23 +80,44 @@ class SecuriteAuthentificationTest {
     }
 
     @Test
-    @DisplayName("Accès protégé sans jeton : GET /auth/profil -> 401")
+    @DisplayName("Accès protégé sans jeton : GET /auth/profil -> 401 + message JSON")
     void profilRefuseSansJeton() throws Exception {
         mockMvc.perform(get("/auth/profil"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.erreur").value("Authentification requise"));
+    }
+
+    @Test
+    @DisplayName("Jeton invalide : GET /auth/profil -> 401")
+    void profilRefuseJetonInvalide() throws Exception {
+        mockMvc.perform(get("/auth/profil").header(HttpHeaders.AUTHORIZATION, "Bearer pas-un-jeton"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @DisplayName("Accès protégé avec jeton : GET /auth/profil -> 200 + identité")
     void profilAccepteAvecJeton() throws Exception {
-        String corps = mockMvc.perform(connexion(MOT_DE_PASSE))
-                .andReturn().getResponse().getContentAsString();
-        String token = objectMapper.readTree(corps).get("token").asText();
-
-        mockMvc.perform(get("/auth/profil").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+        mockMvc.perform(get("/auth/profil").header(HttpHeaders.AUTHORIZATION, "Bearer " + jetonEtudiant()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.role").value("ETUDIANT"));
+    }
+
+    @Test
+    @DisplayName("Autorisation par rôle : jeton ETUDIANT sur /admin/** -> 403 + message JSON")
+    void accesRefuseParRole() throws Exception {
+        // L'étudiant est bien authentifié, mais son rôle ne lui donne pas accès à /admin/**
+        mockMvc.perform(get("/admin/quelque-chose").header(HttpHeaders.AUTHORIZATION, "Bearer " + jetonEtudiant()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.erreur").value("Accès refusé"));
+    }
+
+    /** Se connecte avec le mot de passe valide et renvoie le jeton JWT. */
+    private String jetonEtudiant() throws Exception {
+        String corps = mockMvc.perform(connexion(MOT_DE_PASSE))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(corps).get("token").asText();
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder connexion(String motDePasse)

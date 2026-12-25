@@ -3,7 +3,6 @@ package tn.iit.stages.securite;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -11,7 +10,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
@@ -23,7 +21,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *   <li>seule la connexion {@code /auth/login} est publique, tout le reste exige un JWT valide ;</li>
  *   <li>autorisation <b>par rôle</b> prête pour les endpoints métier (convention d'URL : {@code /admin/**},
  *       {@code /enseignant/**}, {@code /etudiant/**}) ;</li>
- *   <li>requête non authentifiée → <b>401</b> (et non 403) via l'{@code AuthenticationEntryPoint} ;</li>
+ *   <li>requête non authentifiée → <b>401</b> (et non 403) via l'{@code AuthenticationEntryPoint} ;
+ *       les erreurs de sécurité sont renvoyées en JSON par {@link GestionnaireErreursSecurite} ;</li>
  *   <li>mots de passe hachés avec BCrypt.</li>
  * </ul>
  *
@@ -35,9 +34,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecuriteConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final GestionnaireErreursSecurite gestionnaireErreursSecurite;
 
-    public SecuriteConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecuriteConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+                          GestionnaireErreursSecurite gestionnaireErreursSecurite) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.gestionnaireErreursSecurite = gestionnaireErreursSecurite;
     }
 
     /** Encodeur des mots de passe (hachage BCrypt, jamais de stockage en clair). */
@@ -58,9 +60,10 @@ public class SecuriteConfig {
                     .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")
                     .requestMatchers("/etudiant/**").hasRole("ETUDIANT")
                     .anyRequest().authenticated())
-            // Accès sans jeton valide → 401 Unauthorized (au lieu du 403 par défaut)
+            // Erreurs de sécurité en JSON : non authentifié → 401, rôle insuffisant → 403
             .exceptionHandling(gestion -> gestion
-                    .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                    .authenticationEntryPoint(gestionnaireErreursSecurite)
+                    .accessDeniedHandler(gestionnaireErreursSecurite))
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

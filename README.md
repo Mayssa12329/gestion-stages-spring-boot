@@ -52,7 +52,8 @@ String role = acteur.getRole(); // "Etudiant", "Enseignant" ou "Administrateur"
 
 L'API REST d'authentification est protégée par **Spring Security** en mode **stateless** (jeton **JWT**) : aucune session n'est créée côté serveur, ce qui convient à un front **CSR** (Angular / React) qui envoie l'en-tête `Authorization: Bearer <token>`.
 
-- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**. Une requête non authentifiée renvoie **401** (via l'`AuthenticationEntryPoint`). L'**autorisation par rôle** est déjà branchée sur la convention d'URL `/admin/**` (ADMIN), `/enseignant/**` (ENSEIGNANT), `/etudiant/**` (ETUDIANT).
+- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**. Une requête non authentifiée renvoie **401**, un utilisateur authentifié au rôle insuffisant **403**. L'**autorisation par rôle** est déjà branchée sur la convention d'URL `/admin/**` (ADMIN), `/enseignant/**` (ENSEIGNANT), `/etudiant/**` (ETUDIANT).
+- **`GestionnaireErreursSecurite`** : renvoie les erreurs de sécurité en JSON (`{"erreur":"..."}`), cohérent avec le reste de l'API : **401** (jeton absent/invalide) et **403** (rôle insuffisant).
 - **`JwtService`** : génère (sujet = email, `role`) et valide les jetons signés en **HMAC-SHA** (`jjwt`).
 - **`JwtAuthenticationFilter`** : lit l'en-tête `Authorization`, valide le jeton et place l'utilisateur authentifié dans le contexte de sécurité.
 - **`AuthentificationController`** : `POST /auth/login` (public) renvoie `{ "token": "...", "role": "..." }` ; `GET /auth/profil` (protégé) renvoie l'email et le rôle lus dans le jeton.
@@ -147,6 +148,7 @@ gestion-stages/
     │   │   ├── securite/                           # Sécurité JWT stateless
     │   │   │   ├── JwtService.java                 # génération / validation des jetons
     │   │   │   ├── JwtAuthenticationFilter.java    # lit « Authorization: Bearer »
+    │   │   │   ├── GestionnaireErreursSecurite.java # erreurs 401 / 403 en JSON
     │   │   │   └── SecuriteConfig.java             # SecurityFilterChain (STATELESS, BCrypt)
     │   │   ├── controleurs/                         # API REST minimale
     │   │   │   ├── AuthentificationController.java # POST /auth/login, GET /auth/profil
@@ -159,8 +161,12 @@ gestion-stages/
     │   └── resources/
     │       └── application.properties              # DataSource PostgreSQL + JPA + securite.jwt.*
     └── test/
-        ├── java/tn/iit/stages/services/
-        │   └── StageServiceTest.java               # Test de persistance / intégration
+        ├── java/tn/iit/stages/
+        │   ├── services/
+        │   │   ├── StageServiceTest.java           # Test de persistance / intégration
+        │   │   └── AuthentificationServiceTest.java # Authentification métier + BCrypt
+        │   └── securite/
+        │       └── SecuriteAuthentificationTest.java # Sécurité JWT (MockMvc) : 200/400/401/403
         └── resources/
             └── application.properties              # Base PostgreSQL dédiée aux tests
 ```
