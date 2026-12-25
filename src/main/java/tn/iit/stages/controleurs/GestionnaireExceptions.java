@@ -2,16 +2,19 @@ package tn.iit.stages.controleurs;
 
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tn.iit.stages.exceptions.RegleMetierException;
 
 /**
- * Traduit les exceptions métier en réponses HTTP claires.
+ * Traduit les exceptions en réponses HTTP claires.
  *
- * <p>Une authentification refusée (email inconnu ou mot de passe erroné) renvoie
- * ainsi {@code 401 Unauthorized} au lieu d'une erreur serveur.</p>
+ * <ul>
+ *   <li>{@link RegleMetierException} (ex. identifiants incorrects) → {@code 401 Unauthorized} ;</li>
+ *   <li>{@link MethodArgumentNotValidException} (données d'entrée invalides) → {@code 400 Bad Request}.</li>
+ * </ul>
  */
 @RestControllerAdvice
 public class GestionnaireExceptions {
@@ -20,5 +23,15 @@ public class GestionnaireExceptions {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Map<String, String> gererRegleMetier(RegleMetierException exception) {
         return Map.of("erreur", exception.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> gererValidation(MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult().getFieldErrors().stream()
+                .map(erreur -> erreur.getDefaultMessage())
+                .findFirst()
+                .orElse("Requête invalide");
+        return Map.of("erreur", message);
     }
 }

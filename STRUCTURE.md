@@ -68,7 +68,7 @@ gestion-stages/
     │   │   ├── services/                        # ── Couche application : 6 services @Transactional
     │   │   ├── securite/                        # ── Sécurité JWT : JwtService, JwtAuthenticationFilter, SecuriteConfig
     │   │   ├── controleurs/                     # ── API REST : AuthentificationController, GestionnaireExceptions
-    │   │   ├── dto/                             # ── Objets d'échange : Demande/ReponseAuthentification
+    │   │   ├── dto/                             # ── Objets d'échange : Demande/ReponseAuthentification, ReponseProfil
     │   │   └── exceptions/                      # ── RegleMetierException (erreurs métier)
     │   └── resources/
     │       └── application.properties           # DataSource PostgreSQL + JPA (Hibernate) + securite.jwt.*
@@ -296,14 +296,16 @@ Mode **stateless** (jeton **JWT**), adapté à un front **CSR** (Angular / React
 
 | Élément | Rôle |
 | --- | --- |
-| `SecuriteConfig` | `SecurityFilterChain` : `STATELESS`, **CSRF désactivé**, `/auth/login` public, reste authentifié ; bean `PasswordEncoder` = **BCrypt**. |
+| `SecuriteConfig` | `SecurityFilterChain` : `STATELESS`, **CSRF désactivé**, `/auth/login` public, reste authentifié, **401** si non authentifié (`AuthenticationEntryPoint`), `hasRole(...)` prêt pour un futur endpoint ; bean `PasswordEncoder` = **BCrypt**. |
 | `JwtService` | Génère (sujet = email, `role`) et valide les jetons signés **HMAC-SHA** (`jjwt`). Config `securite.jwt.secret` / `securite.jwt.expiration-ms`. |
-| `JwtAuthenticationFilter` | `OncePerRequestFilter` : lit `Authorization: Bearer`, valide le JWT, place l'utilisateur dans le `SecurityContextHolder`. |
-| `AuthentificationController` | `POST /auth/login` → `{ "token": "...", "role": "..." }`. |
-| `GestionnaireExceptions` | `@RestControllerAdvice` : `RegleMetierException` → **HTTP 401** (identifiants invalides). |
-| `DemandeAuthentification` / `ReponseAuthentification` | Records d'entrée (`email`, `motDePasse`) et de sortie (`token`, `role`). |
+| `JwtAuthenticationFilter` | `OncePerRequestFilter` : lit `Authorization: Bearer`, valide le JWT, place l'utilisateur dans le `SecurityContextHolder` (autorité `ROLE_<rôle>`). |
+| `AuthentificationController` | `POST /auth/login` (public) → `{ "token": "...", "role": "..." }` ; `GET /auth/profil` (protégé) → `{ "email": "...", "role": "..." }` lu dans le jeton. |
+| `GestionnaireExceptions` | `@RestControllerAdvice` : `RegleMetierException` → **401** (identifiants invalides) ; `MethodArgumentNotValidException` → **400** (entrée invalide). |
+| `DemandeAuthentification` / `ReponseAuthentification` / `ReponseProfil` | Records d'entrée (`email`, `motDePasse` — validés `@NotBlank`/`@Email`) et de sortie (`token`+`role`, `email`+`role`). |
 
-**OWASP — points clés.** *Injection SQL* : neutralisée (query methods Spring Data + **JPQL paramétré**, aucun SQL concaténé). *Password Storage* : **BCrypt**. *CSRF* : non applicable en API sans cookie de session (jeton porteur) ; un front **SSR** (Thymeleaf + cookie) exigerait au contraire CSRF **activé** + sessions.
+Rôles portés par le jeton (claim `role`, exposés en `ROLE_<rôle>`) : **`ADMIN`**, **`ENSEIGNANT`**, **`ETUDIANT`** — réutilisables dans `hasRole(...)`.
+
+**OWASP — points clés.** *Injection SQL* : neutralisée (query methods Spring Data + **JPQL paramétré**, aucun SQL concaténé). *Password Storage* : **BCrypt**. *Input validation* : `@Valid` sur les DTO d'entrée. *CSRF* : non applicable en API sans cookie de session (jeton porteur) ; un front **SSR** (Thymeleaf + cookie) exigerait au contraire CSRF **activé** + sessions.
 
 ---
 
@@ -444,7 +446,7 @@ Cette séparation (domaine riche + services applicatifs) est conforme au cours �
 
 ## 13. Limites & prochaines étapes
 
-- **API REST minimale** : seul `POST /auth/login` est exposé. Étendre en ajoutant d'autres `@RestController` au-dessus des `services` (le `GestionnaireExceptions` traduit déjà les `RegleMetierException`).
-- **Sécurité** : **JWT stateless + BCrypt** en place. Reste à ajouter : autorisation fine par rôle (`@PreAuthorize`), refresh tokens / révocation, HTTPS, et clé `SECURITE_JWT_SECRET` robuste en production.
+- **API REST** : `POST /auth/login` et `GET /auth/profil` exposés. Étendre en ajoutant d'autres `@RestController` au-dessus des `services` (le `GestionnaireExceptions` traduit déjà les `RegleMetierException`).
+- **Sécurité** : **JWT stateless + BCrypt + 401/400 + validation d'entrée** en place ; les rôles (`ADMIN`/`ENSEIGNANT`/`ETUDIANT`) sont prêts pour des règles `hasRole(...)` par endpoint. Reste à ajouter : autorisation fine par endpoint, refresh tokens / révocation, HTTPS, et clé `SECURITE_JWT_SECRET` robuste en production.
 - **CRUD administratif** (étudiants, enseignants, entreprises, offres) à exposer via des services dédiés.
 - **Migrations de schéma** : remplacer `ddl-auto=update` par Flyway/Liquibase en production.

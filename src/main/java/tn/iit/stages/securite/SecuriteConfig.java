@@ -2,6 +2,7 @@ package tn.iit.stages.securite;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -9,6 +10,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
@@ -17,9 +19,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * <ul>
  *   <li>aucune session serveur ({@link SessionCreationPolicy#STATELESS}) ;</li>
  *   <li>CSRF désactivé : il ne s'applique pas aux API sans cookie de session ;</li>
- *   <li>seule la connexion {@code /auth/login} est publique, le reste exige un JWT valide ;</li>
+ *   <li>seule la connexion {@code /auth/login} est publique, tout le reste exige un JWT valide ;</li>
+ *   <li>requête non authentifiée → <b>401</b> (et non 403) via l'{@code AuthenticationEntryPoint} ;</li>
  *   <li>mots de passe hachés avec BCrypt.</li>
  * </ul>
+ *
+ * <p>Pour restreindre un futur endpoint par rôle, ajouter une règle ici, par exemple
+ * {@code .requestMatchers("/admin/**").hasRole("ADMIN")} — les rôles portés par le jeton
+ * sont {@code ADMIN}, {@code ENSEIGNANT} et {@code ETUDIANT}.</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -45,6 +52,9 @@ public class SecuriteConfig {
             .authorizeHttpRequests(requetes -> requetes
                     .requestMatchers("/auth/login").permitAll()
                     .anyRequest().authenticated())
+            // Accès sans jeton valide → 401 Unauthorized (au lieu du 403 par défaut)
+            .exceptionHandling(gestion -> gestion
+                    .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

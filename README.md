@@ -52,22 +52,29 @@ String role = acteur.getRole(); // "Etudiant", "Enseignant" ou "Administrateur"
 
 L'API REST d'authentification est protégée par **Spring Security** en mode **stateless** (jeton **JWT**) : aucune session n'est créée côté serveur, ce qui convient à un front **CSR** (Angular / React) qui envoie l'en-tête `Authorization: Bearer <token>`.
 
-- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**.
+- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**. Une requête non authentifiée renvoie **401** (via l'`AuthenticationEntryPoint`).
 - **`JwtService`** : génère (sujet = email, `role`) et valide les jetons signés en **HMAC-SHA** (`jjwt`).
 - **`JwtAuthenticationFilter`** : lit l'en-tête `Authorization`, valide le jeton et place l'utilisateur authentifié dans le contexte de sécurité.
-- **`AuthentificationController`** : `POST /auth/login` renvoie `{ "token": "...", "role": "..." }`.
+- **`AuthentificationController`** : `POST /auth/login` (public) renvoie `{ "token": "...", "role": "..." }` ; `GET /auth/profil` (protégé) renvoie l'email et le rôle lus dans le jeton.
+- **Validation des entrées** : les identifiants de connexion sont vérifiés (`@Valid`, `@NotBlank`, `@Email`) ; entrée invalide → **400**, identifiants erronés → **401**, accès interdit → **403**.
 
 ```bash
+# 1) Connexion → jeton
 curl -X POST http://localhost:8080/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"mayssa@iit.tn","motDePasse":"secret"}'
-# → {"token":"eyJhbGciOiJIUzI1NiJ9...","role":"Etudiant"}
+# → {"token":"eyJhbGciOiJIUzI1NiJ9...","role":"ETUDIANT"}
+
+# 2) Vérifier le jeton sur un endpoint protégé
+curl http://localhost:8080/auth/profil -H "Authorization: Bearer <token>"
+# → {"email":"mayssa@iit.tn","role":"ETUDIANT"}
+
+# 3) Sans jeton → 401
+curl -i http://localhost:8080/auth/profil
+# → HTTP/1.1 401 Unauthorized
 ```
 
-```bash
-# Accès à une ressource protégée
-curl http://localhost:8080/... -H "Authorization: Bearer <token>"
-```
+> Répartition des rôles (portés par le jeton) : `ADMIN`, `ENSEIGNANT`, `ETUDIANT`. Pour restreindre un endpoint par rôle, ajouter une règle dans `SecuriteConfig` (ex. `.requestMatchers("/admin/**").hasRole("ADMIN")`).
 
 Configuration (`application.properties`) :
 
@@ -91,6 +98,7 @@ securite.jwt.expiration-ms=${SECURITE_JWT_EXPIRATION_MS:3600000}      # 1 h
 - Java 17
 - Spring Boot 3.3.5
   - `spring-boot-starter-web` (API REST)
+  - `spring-boot-starter-validation` (validation des entrées)
   - `spring-boot-starter-data-jpa` (JPA + Hibernate)
   - `spring-boot-starter-security` (authentification, filtre)
   - `io.jsonwebtoken:jjwt` 0.12.6 (jetons JWT)
@@ -141,11 +149,12 @@ gestion-stages/
     │   │   │   ├── JwtAuthenticationFilter.java    # lit « Authorization: Bearer »
     │   │   │   └── SecuriteConfig.java             # SecurityFilterChain (STATELESS, BCrypt)
     │   │   ├── controleurs/                         # API REST minimale
-    │   │   │   ├── AuthentificationController.java # POST /auth/login
-    │   │   │   └── GestionnaireExceptions.java     # erreurs métier → HTTP 401
+    │   │   │   ├── AuthentificationController.java # POST /auth/login, GET /auth/profil
+    │   │   │   └── GestionnaireExceptions.java     # erreurs → HTTP 400 / 401
     │   │   ├── dto/                                 # Objets d'échange de l'API
-    │   │   │   ├── DemandeAuthentification.java
-    │   │   │   └── ReponseAuthentification.java
+    │   │   │   ├── DemandeAuthentification.java    # validé (@NotBlank, @Email)
+    │   │   │   ├── ReponseAuthentification.java
+    │   │   │   └── ReponseProfil.java
     │   │   └── exceptions/                         # RegleMetierException (erreurs métier)
     │   └── resources/
     │       └── application.properties              # DataSource PostgreSQL + JPA + securite.jwt.*

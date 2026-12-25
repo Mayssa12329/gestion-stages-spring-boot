@@ -28,6 +28,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- Validation : contraintes sur les données d'entrée (@Valid) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
         <!-- Persistance : Spring Data JPA (JPA + Hibernate) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
