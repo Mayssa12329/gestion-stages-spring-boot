@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Chaque test s'exécute dans une transaction annulée à la fin (rollback), ce
  * qui garantit l'isolation et ne laisse aucune donnée en base.</p>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Transactional
 class StageServiceTest {
 

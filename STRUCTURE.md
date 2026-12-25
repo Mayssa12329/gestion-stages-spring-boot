@@ -10,9 +10,11 @@
 
 | Dans le périmètre ✅ | Hors périmètre ❌ (étapes suivantes) |
 | --- | --- |
-| Entités JPA du cœur (`entites`) | Couche web / REST / IHM |
-| Services métier (`services`) | Sécurité applicative (Spring Security, JWT, sessions) |
-| Authentification des acteurs (`Utilisateur.sAuthentifier`) | IHM / écrans de connexion |
+| Entités JPA du cœur (`entites`) | IHM / écrans de connexion |
+| Services métier (`services`) | Autorisation fine par rôle/endpoint |
+| Authentification des acteurs (`AuthentificationService`) | CRUD administratif complet exposé en REST |
+| API REST d'authentification (`controleurs`, `dto`) | Refresh tokens / révocation de jetons |
+| Sécurité **JWT stateless** (`securite` : Spring Security, BCrypt, filtre) | HTTPS / déploiement production |
 | Persistance **PostgreSQL** (Docker + Compose) | Données statiques ou base en mémoire (volontairement absentes) |
 | Tests de persistance / intégration (`mvn test`) | — |
 
@@ -23,18 +25,20 @@ Principe directeur : **les données vivent uniquement dans PostgreSQL**. Aucune 
 ## 2. Architecture (multi-couches)
 
 ```text
-┌─────────────────────┐   ┌──────────────────────┐   ┌───────────────────────┐   ┌──────────────┐
-│  Controller (absent)│ → │  Service  @Service   │ → │ Repository (Spring    │ → │  PostgreSQL  │
-│  (couche suivante)  │   │  @Transactional      │   │ Data JPA / Hibernate) │   │   (Docker)   │
-└─────────────────────┘   └──────────────────────┘   └───────────────────────┘   └──────────────┘
-                                     ↘  entites (entités JPA + règles métier)  ↙
+┌──────────────────────┐   ┌──────────────────────┐   ┌───────────────────────┐   ┌──────────────┐
+│ Controller (REST auth)│ → │  Service  @Service   │ → │ Repository (Spring    │ → │  PostgreSQL  │
+│  /auth/login + JWT    │   │  @Transactional      │   │ Data JPA / Hibernate) │   │   (Docker)   │
+└──────────────────────┘   └──────────────────────┘   └───────────────────────┘   └──────────────┘
+         ↑ securite (JwtService, JwtAuthenticationFilter, SecuriteConfig)   ↘  entites (entités JPA + règles)  ↙
 ```
 
 - **`entites`** — entités JPA qui portent les règles métier (invariants, transitions d'état) + les énumérations.
 - **`services`** — orchestration (`@Transactional`) : chargement, contrôles, mutations, persistance.
 - **`repositories`** — interfaces `JpaRepository` (implémentations générées par Spring).
+- **`securite`** — **sécurité JWT stateless** : `SecuriteConfig` (Spring Security), `JwtService`, `JwtAuthenticationFilter`.
+- **`controleurs`** — API REST minimale (`AuthentificationController`) + `GestionnaireExceptions`.
+- **`dto`** — objets d'échange (`DemandeAuthentification`, `ReponseAuthentification`).
 - **`exceptions`** — `RegleMetierException`, levée quand une règle métier est violée.
-- La couche **Controller n'existe pas encore** : c'est le prolongement naturel de ce travail.
 
 ---
 
@@ -42,7 +46,7 @@ Principe directeur : **les données vivent uniquement dans PostgreSQL**. Aucune 
 
 ```text
 gestion-stages/
-├── pom.xml                              # Dépendances Maven (Spring Boot 3.3.5, Data JPA, PostgreSQL, Test)
+├── pom.xml                              # Dépendances Maven (Spring Boot 3.3.5, Web, Data JPA, Security, jjwt, PostgreSQL, Test)
 ├── Dockerfile                           # Build Maven (multi-stage) + image JRE
 ├── docker-compose.yml                   # Services « db » (PostgreSQL 16) et « app »
 ├── docker/initdb/01-init.sql            # Crée la base « gestion_stages_test » au 1er démarrage
@@ -62,9 +66,12 @@ gestion-stages/
     │   │   │   └── StatutStage.java · StatutOffre.java · StatutCandidature.java   # énumérations
     │   │   ├── repositories/                    # ── Couche persistance : 8 repositories Spring Data JPA
     │   │   ├── services/                        # ── Couche application : 6 services @Transactional
+    │   │   ├── securite/                        # ── Sécurité JWT : JwtService, JwtAuthenticationFilter, SecuriteConfig
+    │   │   ├── controleurs/                     # ── API REST : AuthentificationController, GestionnaireExceptions
+    │   │   ├── dto/                             # ── Objets d'échange : Demande/ReponseAuthentification
     │   │   └── exceptions/                      # ── RegleMetierException (erreurs métier)
     │   └── resources/
-    │       └── application.properties           # DataSource PostgreSQL + JPA (Hibernate)
+    │       └── application.properties           # DataSource PostgreSQL + JPA (Hibernate) + securite.jwt.*
     └── test/
         ├── java/tn/iit/stages/services/
         │   └── StageServiceTest.java            # Test de persistance / intégration
@@ -132,7 +139,7 @@ Entité **abstraite**, stratégie d'héritage **`JOINED`** (une table par classe
 
 - Constructeur sans argument **`protected`** (requis par JPA) + constructeur métier `protected`.
 - Méthode abstraite `getRole()` ; `getNomComplet()`.
-- ✅ `sAuthentifier(String email, String motDePasse)` — vérifie que l'email (insensible à la casse) et le mot de passe correspondent ; **socle de l'authentification des acteurs** (voir `AuthentificationService`).
+- Le contrôle d'authentification (comparaison email + mot de passe) est **sorti de l'entité** : il vit dans `AuthentificationService` (voir §7), qui utilise `UtilisateurRepository.findByEmail` et le hachage **BCrypt**. L'entité reste une entité **de données** (mot de passe stocké **haché**).
 
 #### `Etudiant` — `entites/Etudiant.java`
 Discriminant `ETUDIANT`. Champs propres : `filiere String(50)`, `niveau String(20)`. `getRole()` → `"ETUDIANT"`.
@@ -249,7 +256,7 @@ des **query methods** dérivées du nom, et des requêtes **JPQL** explicites vi
 | `AdministrateurService` | `StageRepository` | Affectations + statistiques |
 | `StageService` | *(aucune)* | Transitions du cycle de vie du `Stage` |
 | `CandidatureService` | `CandidatureRepository`, `StageRepository` | Dépôt / validation des candidatures |
-| `AuthentificationService` | `UtilisateurRepository` | Authentification des acteurs (email + mot de passe) |
+| `AuthentificationService` | `UtilisateurRepository`, `PasswordEncoder` | Authentification des acteurs (email + mot de passe BCrypt) |
 
 ### `EtudiantService`
 - `consulterOffresOuvertes()` *(lecture)* — offres `OUVERTE` non expirées.
@@ -278,8 +285,25 @@ Façade des transitions d'agrégat : `definirPeriode`, `ajouterAvancement`, `ajo
 - `refuserCandidature(candidature)`.
 
 ### `AuthentificationService`
-- `authentifier(email, motDePasse)` *(lecture)* — retrouve l'acteur par email (`UtilisateurRepository.findByEmail`), vérifie le mot de passe via `Utilisateur.sAuthentifier(...)`, et renvoie l'utilisateur (dont le `getRole()` indique l'acteur). Lève `RegleMetierException` (« Email ou mot de passe incorrect ») si l'email est inconnu ou le mot de passe erroné.
+- `authentifier(email, motDePasse)` *(lecture)* — retrouve l'acteur par email (`UtilisateurRepository.findByEmail`), vérifie le mot de passe via `PasswordEncoder.matches(...)` (**BCrypt**), et renvoie l'utilisateur (dont le `getRole()` indique l'acteur). Lève `RegleMetierException` (« Email ou mot de passe incorrect ») si l'email est inconnu ou le mot de passe erroné.
 - Couvre le cas d'utilisation **« S'authentifier »**, commun à l'Administrateur, l'Enseignant encadrant et l'Étudiant stagiaire.
+
+---
+
+## 7bis. Sécurité JWT (package `securite`) & API REST (`controleurs`, `dto`)
+
+Mode **stateless** (jeton **JWT**), adapté à un front **CSR** (Angular / React) qui envoie `Authorization: Bearer <token>`.
+
+| Élément | Rôle |
+| --- | --- |
+| `SecuriteConfig` | `SecurityFilterChain` : `STATELESS`, **CSRF désactivé**, `/auth/login` public, reste authentifié ; bean `PasswordEncoder` = **BCrypt**. |
+| `JwtService` | Génère (sujet = email, `role`) et valide les jetons signés **HMAC-SHA** (`jjwt`). Config `securite.jwt.secret` / `securite.jwt.expiration-ms`. |
+| `JwtAuthenticationFilter` | `OncePerRequestFilter` : lit `Authorization: Bearer`, valide le JWT, place l'utilisateur dans le `SecurityContextHolder`. |
+| `AuthentificationController` | `POST /auth/login` → `{ "token": "...", "role": "..." }`. |
+| `GestionnaireExceptions` | `@RestControllerAdvice` : `RegleMetierException` → **HTTP 401** (identifiants invalides). |
+| `DemandeAuthentification` / `ReponseAuthentification` | Records d'entrée (`email`, `motDePasse`) et de sortie (`token`, `role`). |
+
+**OWASP — points clés.** *Injection SQL* : neutralisée (query methods Spring Data + **JPQL paramétré**, aucun SQL concaténé). *Password Storage* : **BCrypt**. *CSRF* : non applicable en API sans cookie de session (jeton porteur) ; un front **SSR** (Thymeleaf + cookie) exigerait au contraire CSRF **activé** + sessions.
 
 ---
 
@@ -325,6 +349,9 @@ spring.datasource.url=${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/g
 spring.datasource.username=${SPRING_DATASOURCE_USERNAME:stages}
 spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:stages}
 spring.jpa.hibernate.ddl-auto=update
+# Sécurité JWT (mode stateless)
+securite.jwt.secret=${SECURITE_JWT_SECRET:dev-secret-a-changer-...}   # clé HMAC (≥ 32 caractères)
+securite.jwt.expiration-ms=${SECURITE_JWT_EXPIRATION_MS:3600000}      # 1 h
 ```
 URL/utilisateur/mot de passe sont **paramétrables par variables d'environnement** (avec valeurs par défaut).
 `ddl-auto=update` en dev ; en test le schéma est recréé (`create-drop`).
@@ -362,7 +389,7 @@ docker compose up --build
 
 | Cas d'utilisation (diagramme) | Implémentation |
 | --- | --- |
-| S'authentifier | `AuthentificationService.authentifier` + `Utilisateur.sAuthentifier` (+ `UtilisateurRepository.findByEmail`) |
+| S'authentifier | `AuthentificationService.authentifier` (`UtilisateurRepository.findByEmail` + BCrypt), puis `AuthentificationController` `POST /auth/login` délivre un **JWT** (`JwtService`) |
 | Administrateur · Gérer les étudiants / enseignants / entreprises / offres | CRUD via les `*Repository` (pas encore de service dédié) |
 | Administrateur · Affecter un enseignant à un étudiant | `AdministrateurService.affecterEnseignant` |
 | Administrateur · Consulter les stages et les statistiques | `AdministrateurService.consulterStatistiques` + `StageRepository` |
@@ -382,7 +409,7 @@ docker compose up --build
 Le diagramme de classes répartit les opérations sur les entités. Dans le code, elles sont **réparties en deux** :
 - **règles & transitions d'état** → dans les entités du `entites` (ex. `Stage.terminer()`, `Candidature.accepter()`) ;
 - **orchestration & persistance** → dans les `services` (ex. `EtudiantService.declarerAvancement`, `EnseignantService.planifierReunion`).
-L'authentification suit exactement ce schéma : règle dans `Utilisateur.sAuthentifier(...)`, orchestration dans `AuthentificationService.authentifier(...)`.
+L'authentification suit ce schéma : la **règle** de vérification (email + mot de passe BCrypt) et l'**orchestration** sont regroupées dans `AuthentificationService.authentifier(...)`, la **délivrance du jeton** dans `JwtService`, et l'**exposition REST** dans `AuthentificationController`.
 Cette séparation (domaine riche + services applicatifs) est conforme au cours « Architectures logicielles ».
 
 ---
@@ -417,7 +444,7 @@ Cette séparation (domaine riche + services applicatifs) est conforme au cours �
 
 ## 13. Limites & prochaines étapes
 
-- **Couche web absente** : ajouter des `@RestController` (ou une IHM) au-dessus des `services`, + gestion centralisée des erreurs (`RegleMetierException` → HTTP 400).
-- **Sécurité applicative** à renforcer : mots de passe hachés (BCrypt), Spring Security, sessions/JWT (l'authentification `Utilisateur.sAuthentifier` est fournie).
+- **API REST minimale** : seul `POST /auth/login` est exposé. Étendre en ajoutant d'autres `@RestController` au-dessus des `services` (le `GestionnaireExceptions` traduit déjà les `RegleMetierException`).
+- **Sécurité** : **JWT stateless + BCrypt** en place. Reste à ajouter : autorisation fine par rôle (`@PreAuthorize`), refresh tokens / révocation, HTTPS, et clé `SECURITE_JWT_SECRET` robuste en production.
 - **CRUD administratif** (étudiants, enseignants, entreprises, offres) à exposer via des services dédiés.
 - **Migrations de schéma** : remplacer `ddl-auto=update` par Flyway/Liquibase en production.

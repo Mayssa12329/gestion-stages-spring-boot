@@ -1,7 +1,7 @@
 ﻿# Gestion des stages — Spring Boot (couche métier + persistance)
 
 Application **Spring Boot / Maven** pour la gestion des stages et le suivi des étudiants (IIT).
-Ce dépôt contient la **couche métier** (`entites`, `services`) et sa **persistance** (`repositories` + Spring Data JPA / Hibernate) sur une base **PostgreSQL**. Aucune couche web/REST, aucune base en mémoire et aucune donnée statique : les données vivent dans PostgreSQL.
+Ce dépôt contient la **couche métier** (`entites`, `services`), sa **persistance** (`repositories` + Spring Data JPA / Hibernate) sur une base **PostgreSQL**, ainsi qu'une **API REST minimale d'authentification** sécurisée par **JWT** (mode stateless). Aucune base en mémoire et aucune donnée statique : les données vivent dans PostgreSQL.
 
 > 📘 **Développeurs :** l'architecture détaillée (rôle des packages, description de chaque entité JPA, conventions, bonnes pratiques et guide de contribution) est décrite dans [STRUCTURE.md](STRUCTURE.md).
 
@@ -12,12 +12,17 @@ Fournir les règles métier et les opérations principales autour du cycle de vi
 ## Architecture (multi-couches)
 
 ```text
-Controller (absent ici)  →  Service (@Service)  →  Repository (Spring Data JPA)  →  PostgreSQL
+Controller (REST auth)  →  Service (@Service)  →  Repository (Spring Data JPA)  →  PostgreSQL
+                                  ↑
+                          securite (JWT, filtre, configuration)
 ```
 
 - **`entites`** : entités JPA du cœur métier portant les règles (+ les énumérations `StatutStage`, `StatutOffre`, `StatutCandidature`).
 - **`repositories`** : interfaces `JpaRepository` (implémentations générées par Spring).
 - **`services`** : services métier `@Transactional` orchestrant le domaine et la persistance.
+- **`securite`** : sécurité **JWT stateless** (`JwtService`, `JwtAuthenticationFilter`, `SecuriteConfig`).
+- **`controleurs`** : API REST minimale (`AuthentificationController`) et gestion centralisée des erreurs (`GestionnaireExceptions`).
+- **`dto`** : objets d'échange de l'API (`DemandeAuthentification`, `ReponseAuthentification`).
 - **`exceptions`** : `RegleMetierException`, levée lorsqu'une règle métier est violée.
 
 ## Fonctionnalités (couche métier)
@@ -32,24 +37,61 @@ Les règles sont portées par le domaine (ex. `Stage`, `RegleMetierException`) :
 
 ## Authentification des acteurs ✅
 
-L'authentification est **implémentée** côté couche métier, pour **tous les acteurs** (Administrateur, Enseignant encadrant, Étudiant stagiaire), conformément au cas d'utilisation « S'authentifier » et à la méthode `Utilisateur.sAuthentifier(email, motDePasse)` du diagramme de classes.
+L'authentification est **implémentée** pour **tous les acteurs** (Administrateur, Enseignant encadrant, Étudiant stagiaire), conformément au cas d'utilisation « S'authentifier » et à la méthode `Utilisateur.sAuthentifier(email, motDePasse)` du diagramme de classes.
 
-- `Utilisateur` (classe mère) expose `sAuthentifier(email, motDePasse)` ;
 - `UtilisateurRepository.findByEmail(email)` retrouve l'acteur par son email ;
-- `AuthentificationService.authentifier(email, motDePasse)` orchestre le contrôle et renvoie l'utilisateur, ou lève `RegleMetierException` (« Email ou mot de passe incorrect »).
+- `AuthentificationService.authentifier(email, motDePasse)` orchestre le contrôle et renvoie l'utilisateur, ou lève `RegleMetierException` (« Email ou mot de passe incorrect ») ;
+- le mot de passe est vérifié via `PasswordEncoder.matches` (hachage **BCrypt**, jamais stocké en clair).
 
 ```java
 Utilisateur acteur = authentificationService.authentifier("mayssa@iit.tn", "secret");
 String role = acteur.getRole(); // "Etudiant", "Enseignant" ou "Administrateur"
 ```
 
-> Limite assumée : les mots de passe sont stockés **en clair** (champ `motDePasse`). Une évolution consisterait à les **hacher** (BCrypt) et à ajouter **Spring Security** — hors périmètre de la couche métier.
+## Sécurité — JWT stateless (adapté à un front CSR) 🔐
+
+L'API REST d'authentification est protégée par **Spring Security** en mode **stateless** (jeton **JWT**) : aucune session n'est créée côté serveur, ce qui convient à un front **CSR** (Angular / React) qui envoie l'en-tête `Authorization: Bearer <token>`.
+
+- **`SecuriteConfig`** : `SessionCreationPolicy.STATELESS` (pas de session serveur), CSRF désactivé (inutile pour une API sans cookie), seule `/auth/login` est publique, tout le reste exige un JWT valide, mots de passe hachés en **BCrypt**.
+- **`JwtService`** : génère (sujet = email, `role`) et valide les jetons signés en **HMAC-SHA** (`jjwt`).
+- **`JwtAuthenticationFilter`** : lit l'en-tête `Authorization`, valide le jeton et place l'utilisateur authentifié dans le contexte de sécurité.
+- **`AuthentificationController`** : `POST /auth/login` renvoie `{ "token": "...", "role": "..." }`.
+
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"mayssa@iit.tn","motDePasse":"secret"}'
+# → {"token":"eyJhbGciOiJIUzI1NiJ9...","role":"Etudiant"}
+```
+
+```bash
+# Accès à une ressource protégée
+curl http://localhost:8080/... -H "Authorization: Bearer <token>"
+```
+
+Configuration (`application.properties`) :
+
+```properties
+securite.jwt.secret=${SECURITE_JWT_SECRET:dev-secret-a-changer-...}   # clé HMAC (≥ 32 caractères)
+securite.jwt.expiration-ms=${SECURITE_JWT_EXPIRATION_MS:3600000}      # 1 h
+```
+
+> **Bonnes pratiques OWASP appliquées (et périmètre).**
+> - *Injection SQL* : **aucune** requête concaténée ; tout passe par des requêtes dérivées Spring Data ou du **JPQL paramétré** (`@Query("... :param")`), donc neutralisée par les *bind parameters*.
+> - *Password Storage* : mots de passe hachés avec **BCrypt** (jamais en clair) ;
+> - *CSRF* : non applicable ici, l'API est sans cookie de session (jeton porteur). Avec un front **SSR** (Thymeleaf + cookie de session), il faudrait au contraire laisser CSRF **activé** et garder des sessions.
+> - *Transport* : en production, servir l'API en **HTTPS** et surcharger `SECURITE_JWT_SECRET` par une clé secrète robuste.
+>
+> Tout ce qui dépasse ce périmètre (refresh tokens, révocation, HTTPS, rôles fins par endpoint) n'est **pas** implémenté — choix volontaire de simplicité pour un mini-projet.
 
 ## Stack technique
 
 - Java 17
 - Spring Boot 3.3.5
+  - `spring-boot-starter-web` (API REST)
   - `spring-boot-starter-data-jpa` (JPA + Hibernate)
+  - `spring-boot-starter-security` (authentification, filtre)
+  - `io.jsonwebtoken:jjwt` 0.12.6 (jetons JWT)
   - driver `org.postgresql:postgresql`
 - Maven 3.9+
 - PostgreSQL 16 (via Docker Compose)
@@ -91,10 +133,20 @@ gestion-stages/
     │   │   │   ├── AdministrateurService.java
     │   │   │   ├── StageService.java
     │   │   │   ├── CandidatureService.java
-    │   │   │   └── AuthentificationService.java    # authentifier(email, mot de passe)
+    │   │   │   └── AuthentificationService.java    # authentifier(email, mot de passe) + BCrypt
+    │   │   ├── securite/                           # Sécurité JWT stateless
+    │   │   │   ├── JwtService.java                 # génération / validation des jetons
+    │   │   │   ├── JwtAuthenticationFilter.java    # lit « Authorization: Bearer »
+    │   │   │   └── SecuriteConfig.java             # SecurityFilterChain (STATELESS, BCrypt)
+    │   │   ├── controleurs/                         # API REST minimale
+    │   │   │   ├── AuthentificationController.java # POST /auth/login
+    │   │   │   └── GestionnaireExceptions.java     # erreurs métier → HTTP 401
+    │   │   ├── dto/                                 # Objets d'échange de l'API
+    │   │   │   ├── DemandeAuthentification.java
+    │   │   │   └── ReponseAuthentification.java
     │   │   └── exceptions/                         # RegleMetierException (erreurs métier)
     │   └── resources/
-    │       └── application.properties              # DataSource PostgreSQL + JPA
+    │       └── application.properties              # DataSource PostgreSQL + JPA + securite.jwt.*
     └── test/
         ├── java/tn/iit/stages/services/
         │   └── StageServiceTest.java               # Test de persistance / intégration
@@ -140,7 +192,7 @@ docker compose up --build
 ```
 
 Le `docker-compose.yml` démarre PostgreSQL (`db`, avec `healthcheck`) puis l'application (`app`, qui ne démarre qu'une fois la base prête). Le `Dockerfile` réalise un build Maven puis exécute le jar (`eclipse-temurin:17-jre-alpine`).
-*Note : le projet étant une librairie de couche métier + persistance (sans API web), l'exécution du jar démarre le contexte Spring et se connecte à PostgreSQL.*
+*Note : l'application expose une API REST minimale (`POST /auth/login` pour obtenir un JWT) ; le reste de la couche métier est appelé depuis les services.*
 
 ## Branches
 
@@ -154,7 +206,7 @@ Le `docker-compose.yml` démarre PostgreSQL (`db`, avec `healthcheck`) puis l'ap
 | [README.md](README.md) | Présentation, architecture, fonctionnalités, prérequis et démarrage rapide (ce fichier). |
 | [STRUCTURE.md](STRUCTURE.md) | Architecture détaillée pour les développeurs : arborescence commentée, description **entité par entité**, énumérations, repositories/services, conventions JPA, guide de contribution et correspondance avec les diagrammes. |
 
-Rappel des packages du code (`src/main/java/tn/iit/stages/`) : `entites/` (entités JPA + enums), `repositories/`, `services/`, `exceptions/`.
+Rappel des packages du code (`src/main/java/tn/iit/stages/`) : `entites/` (entités JPA + enums), `repositories/`, `services/`, `securite/` (JWT), `controleurs/` (API REST), `dto/`, `exceptions/`.
 
 ## Auteurs / Contexte
 

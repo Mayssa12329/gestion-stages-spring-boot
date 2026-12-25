@@ -55,21 +55,6 @@ public abstract class Utilisateur {
     /** Rôle métier de l'utilisateur (non persistant). */
     public abstract String getRole();
 
-    /**
-     * Vérifie que les identifiants fournis correspondent à cet utilisateur.
-     *
-     * <p>Point d'entrée commun à tous les acteurs (Administrateur, Enseignant,
-     * Étudiant) : l'authentification se fait par email + mot de passe.</p>
-     *
-     * @return {@code true} si l'email et le mot de passe correspondent, sinon {@code false}.
-     */
-    public boolean sAuthentifier(String email, String motDePasse) {
-        if (email == null || motDePasse == null) {
-            return false;
-        }
-        return this.email.equalsIgnoreCase(email.trim()) && this.motDePasse.equals(motDePasse);
-    }
-
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = obligatoire(nom, "nom"); }

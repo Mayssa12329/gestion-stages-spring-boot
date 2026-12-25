@@ -1,5 +1,6 @@
 package tn.iit.stages.services;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.entites.Utilisateur;
@@ -14,8 +15,8 @@ import static tn.iit.stages.exceptions.RegleMetierException.verifier;
  *
  * <p>Cas d'utilisation « S'authentifier » (commun à l'Administrateur,
  * l'Enseignant encadrant et l'Étudiant stagiaire) : recherche de l'utilisateur
- * par email, puis vérification du mot de passe via
- * {@link Utilisateur#sAuthentifier(String, String)}.</p>
+ * par email, puis vérification du mot de passe haché (BCrypt). La couche
+ * {@link tn.iit.stages.securite} réutilise ce service pour délivrer un jeton JWT.</p>
  */
 @Service
 @Transactional(readOnly = true)
@@ -24,9 +25,11 @@ public class AuthentificationService {
     private static final String MESSAGE_ECHEC = "Email ou mot de passe incorrect";
 
     private final UtilisateurRepository utilisateurRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthentificationService(UtilisateurRepository utilisateurRepository) {
+    public AuthentificationService(UtilisateurRepository utilisateurRepository, PasswordEncoder passwordEncoder) {
         this.utilisateurRepository = utilisateurRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -39,7 +42,8 @@ public class AuthentificationService {
         String identifiant = obligatoire(email, "email").toLowerCase();
         Utilisateur utilisateur = utilisateurRepository.findByEmail(identifiant)
                 .orElseThrow(() -> new RegleMetierException(MESSAGE_ECHEC));
-        verifier(utilisateur.sAuthentifier(identifiant, motDePasse), MESSAGE_ECHEC);
+        verifier(passwordEncoder.matches(obligatoire(motDePasse, "mot de passe"), utilisateur.getMotDePasse()),
+                MESSAGE_ECHEC);
         return utilisateur;
     }
 }
