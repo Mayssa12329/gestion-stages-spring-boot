@@ -56,7 +56,7 @@
                         <div class="icon-box icon-purple"><i class="bi bi-briefcase"></i></div>
                         <span class="kpi-label">Stages enregistrés</span>
                     </div>
-                    <div class="kpi-value">48</div>
+                    <div class="kpi-value" th:text="${stats.total}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Tous statuts confondus</div>
                 </div>
                 <div class="card-sp">
@@ -64,7 +64,7 @@
                         <div class="icon-box icon-blue"><i class="bi bi-clock"></i></div>
                         <span class="kpi-label">Stages en cours</span>
                     </div>
-                    <div class="kpi-value">32</div>
+                    <div class="kpi-value" th:text="${stats.enCours}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Sur 48 stages enregistrés</div>
                 </div>
                 <div class="card-sp">
@@ -72,7 +72,7 @@
                         <div class="icon-box icon-amber"><i class="bi bi-person"></i></div>
                         <span class="kpi-label">Sans encadrant</span>
                     </div>
-                    <div class="kpi-value">6</div>
+                    <div class="kpi-value" th:text="${stats.sansEncadrant}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Affectations à compléter</div>
                 </div>
                 <div class="card-sp">
@@ -80,7 +80,7 @@
                         <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
                         <span class="kpi-label">Stages terminés</span>
                     </div>
-                    <div class="kpi-value">10</div>
+                    <div class="kpi-value" th:text="${stats.termines}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Dossiers clôturés</div>
                 </div>
             </div>
@@ -109,29 +109,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Amira Ben Salem</strong></td>
-                                <td>DataNova</td>
-                                <td>S. Mansour</td>
-                                <td><span class="badge-sp badge-info">En cours</span></td>
+                            <tr th:each="stage : ${stages}">
+                                <td><strong th:text="${stage.etudiant}">Étudiant</strong></td>
+                                <td th:text="${stage.entreprise}">Entreprise</td>
+                                <td th:text="${stage.encadrant != null ? stage.encadrant : 'Non affecté'}">Encadrant
+                                </td>
+                                <td><span class="badge-sp badge-info" th:text="${stage.statut}">Statut</span></td>
                             </tr>
-                            <tr>
-                                <td><strong>Youssef Trabelsi</strong></td>
-                                <td>TechBridge</td>
-                                <td style="color: #667085;">Non affecté</td>
-                                <td><span class="badge-sp badge-warning">À affecter</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Lina Haddad</strong></td>
-                                <td>Studio Pixel</td>
-                                <td>N. Gharbi</td>
-                                <td><span class="badge-sp badge-success">Terminé</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Mehdi Kallel</strong></td>
-                                <td>SoftLink</td>
-                                <td>S. Mansour</td>
-                                <td><span class="badge-sp badge-info">En cours</span></td>
+                            <tr th:if="${#lists.isEmpty(stages)}">
+                                <td colspan="4" style="text-align: center; color: #667085;">Aucun stage enregistré.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -143,39 +129,22 @@
                         <p class="kpi-label" style="font-size: 12px; margin-bottom: 16px;">Étudiants sans encadrant</p>
 
                         <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <a th:href="@{/admin/affectations/nouvelle}"
+                            <a th:each="stage : ${stages}" th:if="${stage.encadrant == null}"
+                                th:href="@{/admin/affectations/nouvelle}"
                                 style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div class="avatar-soft"><i class="bi bi-person"></i></div>
                                     <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Youssef Trabelsi</div>
-                                        <div style="font-size: 12px; color: #667085;">TechBridge</div>
+                                        <div style="font-size: 14px; font-weight: 600;" th:text="${stage.etudiant}">Étudiant</div>
+                                        <div style="font-size: 12px; color: #667085;" th:text="${stage.entreprise}">Entreprise</div>
                                     </div>
                                 </div>
                                 <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
                             </a>
-                            <a th:href="@{/admin/affectations/nouvelle}"
-                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
-                                    <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Nour Ben Ali</div>
-                                        <div style="font-size: 12px; color: #667085;">CloudWorks</div>
-                                    </div>
-                                </div>
-                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
-                            </a>
-                            <a th:href="@{/admin/affectations/nouvelle}"
-                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-person"></i></div>
-                                    <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Sami Ayadi</div>
-                                        <div style="font-size: 12px; color: #667085;">InfraLab</div>
-                                    </div>
-                                </div>
-                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
-                            </a>
+                            <div th:if="${stats.sansEncadrant == 0}"
+                                 style="font-size: 13px; color: #667085; padding: 12px 0;">
+                                Tous les stages ont un encadrant.
+                            </div>
                         </div>
                     </div>
 

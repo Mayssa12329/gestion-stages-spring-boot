@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Connexion')}"></head>
+
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #F5F6FC;">
+
+    <div class="card-sp"
+        style="width: 100%; max-width: 440px; padding: 36px 32px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.06);">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px;">
+            <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div>
+                <div class="brand-title">StagePilot</div>
+                <div class="brand-sub">Portail des stages · IIT</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 22px;">
+            <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 6px;">Connexion</h1>
+            <p style="font-size: 13px; color: #667085;">Sélectionnez votre espace pour accéder au portail.</p>
+        </div>
+
+        <!-- Sélecteur visuel d'espace -->
+        <div
+            style="display: grid; grid-template-columns: repeat(3, 1fr); background: #F2F4F7; padding: 4px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-size: 13px; font-weight: 600;">
+            <button type="button" onclick="selectRole(this, 'admin@iit.tn')" class="role-tab active"
+                style="border: none; background: #fff; color: #5B46E5; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600;">Admin</button>
+            <button type="button" onclick="selectRole(this, 'salma.mansour@iit.tn')" class="role-tab"
+                style="border: none; background: transparent; color: #475467; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600;">Enseignant</button>
+            <button type="button" onclick="selectRole(this, 'amira.bensalem@iit.tn')" class="role-tab"
+                style="border: none; background: transparent; color: #475467; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600;">Étudiant</button>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div th:if="${erreur}"
+            style="background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;"
+            th:text="${erreur}">
+        </div>
+        <div th:if="${succes}"
+            style="background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;"
+            th:text="${succes}">
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Adresse e-mail
+                    *</label>
+                <input id="emailInput" type="email" name="email" th:value="${email}" placeholder="admin@iit.tn" required
+                    style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+            </div>
+
+            <div style="margin-bottom: 22px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Mot de passe
+                    *</label>
+                <input type="password" name="motDePasse" placeholder="••••••••" required
+                    style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+            </div>
+
+            <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center; padding: 12px;">
+                <i class="bi bi-box-arrow-in-right"></i> Se connecter
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 13px; color: #667085;">
+            Nouveau stagiaire ?
+            <a th:href="@{/register}" style="color: #5B46E5; font-weight: 600; text-decoration: none;">Créer un compte
+                étudiant</a>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(btn, placeholderEmail) {
+            document.querySelectorAll('.role-tab').forEach(b => {
+                b.style.background = 'transparent';
+                b.style.color = '#475467';
+            });
+            btn.style.background = '#fff';
+            btn.style.color = '#5B46E5';
+            document.getElementById('emailInput').placeholder = placeholderEmail;
+        }
+    </script>
+</body>
+
+</html>

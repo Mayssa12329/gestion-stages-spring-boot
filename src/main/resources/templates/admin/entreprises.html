@@ -17,7 +17,7 @@
                     <h1 class="page-title">Entreprises</h1>
                     <p class="page-subtitle">Gérez les entreprises d'accueil et retrouvez leurs coordonnées.</p>
                 </div>
-                <a href="#" class="btn-primary-sp">
+                <a th:href="@{/admin/entreprises/nouvelle}" class="btn-primary-sp">
                     <i class="bi bi-plus-lg"></i> Ajouter une entreprise
                 </a>
             </div>
@@ -26,21 +26,21 @@
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-purple"><i class="bi bi-building"></i></div>
                     <div>
-                        <div class="kpi-value">12</div>
+                        <div class="kpi-value" th:text="${#lists.size(entreprises)}">0</div>
                         <div class="kpi-label">Entreprises partenaires</div>
                     </div>
                 </div>
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-blue"><i class="bi bi-briefcase"></i></div>
                     <div>
-                        <div class="kpi-value">9</div>
+                        <div class="kpi-value" th:text="${stats.total}">0</div>
                         <div class="kpi-label">Entreprises avec un stage en cours</div>
                     </div>
                 </div>
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-green"><i class="bi bi-bar-chart"></i></div>
                     <div>
-                        <div class="kpi-value">32</div>
+                        <div class="kpi-value" th:text="${stats.enCours}">0</div>
                         <div class="kpi-label">Stages en cours</div>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <div>
                         <h3 style="font-size: 16px; font-weight: 700;">Entreprises d'accueil</h3>
-                        <p class="kpi-label" style="font-size: 12px;">12 résultats</p>
+                        <p class="kpi-label" style="font-size: 12px;" th:text="${#lists.size(entreprises)} + ' résultat(s)'">0 résultat</p>
                     </div>
                     <div style="display: flex; gap: 10px;">
                         <input type="text" placeholder="Rechercher une entreprise..."
@@ -76,65 +76,25 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
+                        <tr th:each="ent : ${entreprises}">
                             <td>
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div class="avatar-soft"><i class="bi bi-building"></i></div>
                                     <div>
-                                        <strong>DataNova</strong>
-                                        <div style="font-size: 12px; color: #667085;">contact@datanova.example</div>
+                                        <strong th:text="${ent.nom}">Entreprise</strong>
+                                        <div style="font-size: 12px; color: #667085;" th:text="${ent.contact}">contact
+                                        </div>
                                     </div>
                                 </div>
                             </td>
-                            <td>Données et logiciel</td>
-                            <td>Sfax</td>
-                            <td>6 stages</td>
+                            <td th:text="${ent.secteur}">Secteur</td>
+                            <td th:text="${ent.adresse}">Ville</td>
+                            <td th:text="${(stagesParEntreprise[ent.id] != null ? stagesParEntreprise[ent.id] : 0) + ' stage(s)'}">0 stage(s)</td>
                             <td><span class="badge-sp badge-success">Actif</span></td>
                         </tr>
-                        <tr>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
-                                    <div>
-                                        <strong>TechBridge</strong>
-                                        <div style="font-size: 12px; color: #667085;">contact@techbridge.example</div>
-                                    </div>
-                                </div>
+                        <tr th:if="${#lists.isEmpty(entreprises)}">
+                            <td colspan="5" style="text-align: center; color: #667085;">Aucune entreprise enregistrée.
                             </td>
-                            <td>Services numériques</td>
-                            <td>Tunis</td>
-                            <td>3 stages</td>
-                            <td><span class="badge-sp badge-success">Actif</span></td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
-                                    <div>
-                                        <strong>Studio Pixel</strong>
-                                        <div style="font-size: 12px; color: #667085;">contact@studiopixel.example</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>Design et multimédia</td>
-                            <td>Sousse</td>
-                            <td>0 stage</td>
-                            <td><span class="badge-sp badge-neutral">Sans stage actif</span></td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-building"></i></div>
-                                    <div>
-                                        <strong>SoftLink</strong>
-                                        <div style="font-size: 12px; color: #667085;">contact@softlink.example</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>Développement logiciel</td>
-                            <td>Sfax</td>
-                            <td>5 stages</td>
-                            <td><span class="badge-sp badge-success">Actif</span></td>
                         </tr>
                     </tbody>
                 </table>

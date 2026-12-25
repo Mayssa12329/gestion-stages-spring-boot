@@ -1,0 +1,42 @@
+services:
+  # ---------------------------------------------------------------------
+  # Base de données PostgreSQL (persistance réelle, pas de base en mémoire)
+  # ---------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: gestion-stages-db
+    environment:
+      POSTGRES_DB: gestion_stages
+      POSTGRES_USER: stages
+      POSTGRES_PASSWORD: stages
+    ports:
+      # Port hôte configurable (POSTGRES_PORT) pour éviter un conflit avec un PostgreSQL local.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Script exécuté au premier démarrage (crée la base de tests)
+      - ./docker/initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stages -d gestion_stages"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------
+  # Application Spring Boot (couche métier + persistance)
+  # ---------------------------------------------------------------------
+  app:
+    build: .
+    container_name: gestion-stages-metier
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gestion_stages
+      SPRING_DATASOURCE_USERNAME: stages
+      SPRING_DATASOURCE_PASSWORD: stages
+
+volumes:
+  pgdata:

@@ -15,56 +15,53 @@
                 <div>
                     <div class="page-kicker">Administration / Étudiants</div>
                     <h1 class="page-title">Nouvelle affectation</h1>
-                    <p class="page-subtitle">Associez un enseignant encadrant à un étudiant dont le dossier est en
-                        attente.</p>
+                    <p class="page-subtitle">Associez un enseignant encadrant à un étudiant dont le dossier est en attente.</p>
                 </div>
             </div>
 
-            <div
-                style="background: #EEF0FF; color: #5B46E5; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-                <i class="bi bi-clock"></i> 6 étudiants sont actuellement sans encadrant.
+            <div style="background: #EEF0FF; color: #5B46E5; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i class="bi bi-clock"></i>
+                <span th:text="${#lists.size(stages)} + ' stage(s) disponible(s) pour affectation.'">0 stage disponible.</span>
             </div>
 
+            <div th:if="${erreur}" style="background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;"
+                 th:text="${erreur}"></div>
+
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start;">
-                <div class="card-sp">
+                <div class="card-sp" style="padding: 26px;">
                     <h3 style="font-size: 16px; font-weight: 700;">Détails de l'affectation</h3>
-                    <p class="kpi-label"
-                        style="font-size: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #EAECF0;">
+                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #EAECF0;">
                         Les deux champs sont obligatoires.
                     </p>
 
-                    <form action="#" method="post">
+                    <form th:action="@{/admin/affectations/nouvelle}" method="post">
                         <div style="margin-bottom: 18px;">
-                            <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étudiant
-                                *</label>
-                            <select
-                                style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Youssef Trabelsi</option>
-                                <option>Nour Ben Ali</option>
-                                <option>Sami Ayadi</option>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Stage / Étudiant *</label>
+                            <select id="stageSelect" name="stageId" required onchange="updatePreview()"
+                                    style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                                <option th:each="stage : ${stages}"
+                                        th:value="${stage.id}"
+                                        th:attr="data-etudiant=${stage.etudiant},
+                                                 data-entreprise=${stage.entreprise},
+                                                 data-sujet=${stage.sujet},
+                                                 data-encadrant=${stage.encadrant != null ? stage.encadrant : 'Non affecté'},
+                                                 data-statut=${stage.statut}"
+                                        th:text="${stage.etudiant + ' — ' + stage.sujet + ' (' + stage.entreprise + ')'}">
+                                </option>
                             </select>
-                            <div style="font-size: 12px; color: #667085; margin-top: 6px;">Sélectionnez un étudiant sans
-                                encadrant.</div>
                         </div>
 
                         <div style="margin-bottom: 24px;">
-                            <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Enseignant
-                                encadrant *</label>
-                            <select
-                                style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Nadia Gharbi</option>
-                                <option>Karim Dridi</option>
-                                <option>Inès Saidi</option>
-                                <option>Rania Jaziri</option>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Enseignant encadrant *</label>
+                            <select name="enseignantId" required
+                                    style="width: 100%; padding: 11px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                                <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                        th:text="${ens.prenom + ' ' + ens.nom + ' (' + ens.specialite + ')'}">
+                                </option>
                             </select>
-                            <div style="font-size: 12px; color: #667085; margin-top: 6px;">3 places disponibles ·
-                                Département informatique</div>
                         </div>
 
-                        <div
-                            style="border-top: 1px solid #EAECF0; padding-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+                        <div style="border-top: 1px solid #EAECF0; padding-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
                             <a th:href="@{/admin/etudiants}" class="btn-outline-sp">Annuler</a>
                             <button type="submit" class="btn-primary-sp">
                                 <i class="bi bi-check2"></i> Confirmer l'affectation
@@ -73,40 +70,35 @@
                     </form>
                 </div>
 
+                <!-- Aperçu dynamique du stage sélectionné -->
                 <div style="display: flex; flex-direction: column; gap: 16px;">
-                    <div class="card-sp">
-                        <div
-                            style="display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #EAECF0; margin-bottom: 14px;">
+                    <div class="card-sp" id="previewCard">
+                        <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #EAECF0; margin-bottom: 14px;">
                             <div class="avatar-soft"><i class="bi bi-person"></i></div>
                             <div>
-                                <strong>Youssef Trabelsi</strong>
-                                <div style="font-size: 12px; color: #667085;">IIT-2027-002 · Génie logiciel</div>
+                                <strong id="prevEtudiant">Aucun stage sélectionné</strong>
+                                <div style="font-size: 12px; color: #667085;">Dossier de stage</div>
                             </div>
                         </div>
-                        <div
-                            style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px;">
                             <span style="color: #667085;">Entreprise</span>
-                            <strong>TechBridge</strong>
+                            <strong id="prevEntreprise">—</strong>
                         </div>
-                        <div
-                            style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px;">
-                            <span style="color: #667085;">Sujet de stage</span>
-                            <strong>Portail de services</strong>
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; gap: 12px;">
+                            <span style="color: #667085; white-space: nowrap;">Sujet de stage</span>
+                            <strong id="prevSujet" style="text-align: right;">—</strong>
                         </div>
-                        <div
-                            style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px;">
                             <span style="color: #667085;">Encadrant actuel</span>
-                            <strong>Non affecté</strong>
+                            <strong id="prevEncadrant">—</strong>
                         </div>
-                        <span class="badge-sp badge-warning">À affecter</span>
+                        <span id="prevStatut" class="badge-sp badge-warning">—</span>
                     </div>
 
                     <div class="card-sp" style="background: #F9FAFF;">
-                        <div style="font-size: 13px; font-weight: 700; color: #5B46E5; margin-bottom: 6px;">Après
-                            confirmation</div>
+                        <div style="font-size: 13px; font-weight: 700; color: #5B46E5; margin-bottom: 6px;">Après confirmation</div>
                         <p style="font-size: 12px; color: #667085; line-height: 1.5;">
-                            Le nom de l'encadrant apparaîtra dans le dossier de l'étudiant et dans le registre des
-                            stages.
+                            Le nom de l'encadrant apparaîtra dans le dossier de l'étudiant et dans le registre des stages.
                         </p>
                     </div>
                 </div>
@@ -116,6 +108,19 @@
         <footer th:replace="~{fragments/footer :: footer}"></footer>
     </div>
 
-</body>
+    <script>
+        function updatePreview() {
+            const select = document.getElementById('stageSelect');
+            const opt = select.options[select.selectedIndex];
+            if (!opt) return;
+            document.getElementById('prevEtudiant').textContent = opt.dataset.etudiant || '—';
+            document.getElementById('prevEntreprise').textContent = opt.dataset.entreprise || '—';
+            document.getElementById('prevSujet').textContent = opt.dataset.sujet || '—';
+            document.getElementById('prevEncadrant').textContent = opt.dataset.encadrant || 'Non affecté';
+            document.getElementById('prevStatut').textContent = opt.dataset.statut || '—';
+        }
+        document.addEventListener('DOMContentLoaded', updatePreview);
+    </script>
 
+</body>
 </html>

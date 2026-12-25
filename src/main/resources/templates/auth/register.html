@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Créer un compte étudiant')}"></head>
+
+<body style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #F5F6FC;">
+
+    <div class="card-sp"
+        style="width: 100%; max-width: 520px; padding: 36px 32px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.06);">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 22px;">
+            <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div>
+                <div class="brand-title">StagePilot</div>
+                <div class="brand-sub">Inscription étudiant · IIT</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+            <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 6px;">Créer un compte étudiant</h1>
+            <p style="font-size: 13px; color: #667085;">
+                Réservé aux étudiants stagiaires. Les comptes admin et enseignants sont gérés par l'administration.
+            </p>
+        </div>
+
+        <form th:action="@{/register}" method="post">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Nom complet
+                        *</label>
+                    <input type="text" name="nomComplet" placeholder="Amira Ben Salem" required
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Matricule
+                        *</label>
+                    <input type="text" name="matricule" placeholder="IIT-2027-010" required
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Filière
+                        *</label>
+                    <select name="filiere"
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                        <option>Génie logiciel</option>
+                        <option>Systèmes et réseaux</option>
+                        <option>Multimédia</option>
+                        <option>Data Science</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Adresse e-mail
+                        *</label>
+                    <input type="email" name="email" placeholder="etudiant@iit.example" required
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Mot de passe
+                        *</label>
+                    <input type="password" name="motDePasse" placeholder="••••••••" required
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Confirmer
+                        *</label>
+                    <input type="password" name="confirmation" placeholder="••••••••" required
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center; padding: 12px;">
+                <i class="bi bi-person-plus"></i> S'inscrire
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 18px; font-size: 13px; color: #667085;">
+            Déjà inscrit ?
+            <a th:href="@{/login}" style="color: #5B46E5; font-weight: 600; text-decoration: none;">Se connecter</a>
+        </div>
+    </div>
+
+</body>
+
+</html>
