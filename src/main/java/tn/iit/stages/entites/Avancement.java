@@ -1,5 +1,7 @@
 package tn.iit.stages.entites;
 
+import static tn.iit.stages.exceptions.RegleMetierException.obligatoire;
+import static tn.iit.stages.exceptions.RegleMetierException.verifier;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -49,6 +51,12 @@ public class Avancement {
 
     public boolean estValide() {
         return pourcentage >= 0 && pourcentage <= 100;
+    }
+
+    public void modifier(String description, int pourcentage) {
+        verifier(pourcentage >= 0 && pourcentage <= 100, "Le pourcentage doit être entre 0 et 100");
+        this.description = obligatoire(description, "description");
+        this.pourcentage = pourcentage;
     }
 
     public Long getId() { return id; }

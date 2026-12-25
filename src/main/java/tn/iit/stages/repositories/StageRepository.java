@@ -20,6 +20,7 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
 
     List<Stage> findByEncadrantId(Long enseignantId);
 
+    List<Stage> findByEtudiantId(Long etudiantId);
     boolean existsByEtudiantAndStatutNotIn(Etudiant etudiant, Collection<StatutStage> statuts);
 
     long countByStatut(StatutStage statut);
