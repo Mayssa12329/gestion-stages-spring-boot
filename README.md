@@ -83,6 +83,8 @@ securite.jwt.expiration-ms=${SECURITE_JWT_EXPIRATION_MS:3600000}      # 1 h
 > - *Transport* : en production, servir l'API en **HTTPS** et surcharger `SECURITE_JWT_SECRET` par une clé secrète robuste.
 >
 > Tout ce qui dépasse ce périmètre (refresh tokens, révocation, HTTPS, rôles fins par endpoint) n'est **pas** implémenté — choix volontaire de simplicité pour un mini-projet.
+>
+> Références OWASP : [Top 10](https://owasp.org/www-project-top-ten/) · [Cheat Sheet Series](https://cheatsheetseries.owasp.org/) · [SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) · [Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) · [JWT for Java](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html)
 
 ## Stack technique
 
