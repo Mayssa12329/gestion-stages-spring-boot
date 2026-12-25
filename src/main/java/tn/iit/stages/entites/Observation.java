@@ -63,6 +63,14 @@ public class Observation {
         return recommandation;
     }
 
+    public void modifier(String texte) {
+        this.texte = obligatoire(texte, "observation");
+    }
+
+    public boolean retirerRecommandation(Long recommandationId) {
+        return recommandations.removeIf(r -> recommandationId.equals(r.getId()));
+    }
+
     public Long getId() { return id; }
     public Stage getStage() { return stage; }
     public String getTexte() { return texte; }

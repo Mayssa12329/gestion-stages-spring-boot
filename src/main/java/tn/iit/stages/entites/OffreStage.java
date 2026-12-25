@@ -77,6 +77,10 @@ public class OffreStage {
         candidatures.add(candidature);
     }
 
+    public void setEntreprise(Entreprise entreprise) {
+        this.entreprise = Objects.requireNonNull(entreprise, "L'entreprise est obligatoire");
+    }
+
     public Long getId() { return id; }
     public String getTitre() { return titre; }
     public void setTitre(String titre) { this.titre = obligatoire(titre, "titre"); }
