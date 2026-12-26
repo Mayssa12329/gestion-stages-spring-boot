@@ -8,10 +8,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tn.iit.stages.exceptions.RegleMetierException;
+import org.springframework.web.bind.annotation.PathVariable;
+import tn.iit.stages.services.OffreApiService;
 import tn.iit.stages.services.ReferentielApiService;
 import tn.iit.stages.services.StageApiService;
 import tn.iit.stages.dto.Dtos.*;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Collectors;
 
@@ -21,10 +25,12 @@ public class AdminController {
 
     private final ReferentielApiService referentiel;
     private final StageApiService stageApi;
+    private final OffreApiService offreApi;
 
-    public AdminController(ReferentielApiService referentiel, StageApiService stageApi) {
+    public AdminController(ReferentielApiService referentiel, StageApiService stageApi, OffreApiService offreApi) {
         this.referentiel = referentiel;
         this.stageApi = stageApi;
+        this.offreApi = offreApi;
     }
 
     @GetMapping({"", "/", "/dashboard"})
@@ -34,23 +40,37 @@ public class AdminController {
         return "admin/dashboard";
     }
 
+    private static final int TAILLE_PAGE = 5;
+
+    private <T> List<T> paginer(List<T> liste, int page, Model model) {
+        int totalItems = liste.size();
+        int totalPages = (int) Math.ceil((double) totalItems / TAILLE_PAGE);
+        int currentPage = Math.max(0, Math.min(page, Math.max(0, totalPages - 1)));
+        int debut = currentPage * TAILLE_PAGE;
+        int fin = Math.min(debut + TAILLE_PAGE, totalItems);
+        model.addAttribute("currentPage", currentPage);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalItems", totalItems);
+        return debut >= totalItems ? Collections.emptyList() : liste.subList(debut, fin);
+    }
+
     @GetMapping("/etudiants")
-    public String etudiants(Model model) {
-        model.addAttribute("etudiants", referentiel.etudiants());
+    public String etudiants(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("etudiants", paginer(referentiel.etudiants(), page, model));
         model.addAttribute("stats", stageApi.statistiques());
         return "admin/etudiants";
     }
 
     @GetMapping("/enseignants")
-    public String enseignants(Model model) {
-        model.addAttribute("enseignants", referentiel.enseignants());
+    public String enseignants(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("enseignants", paginer(referentiel.enseignants(), page, model));
         model.addAttribute("stats", stageApi.statistiques());
         return "admin/enseignants";
     }
 
     @GetMapping("/entreprises")
-    public String entreprises(Model model) {
-        model.addAttribute("entreprises", referentiel.entreprises());
+    public String entreprises(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("entreprises", paginer(referentiel.entreprises(), page, model));
         model.addAttribute("stats", stageApi.statistiques());
         var stagesParEntreprise = stageApi.stages(null).stream()
                 .collect(Collectors.groupingBy(StageResponse::entrepriseId, Collectors.counting()));
@@ -59,9 +79,9 @@ public class AdminController {
     }
 
     @GetMapping("/stages")
-    public String stages(Model model) {
+    public String stages(@RequestParam(defaultValue = "0") int page, Model model) {
         model.addAttribute("stats", stageApi.statistiques());
-        model.addAttribute("stages", stageApi.stages(null));
+        model.addAttribute("stages", paginer(stageApi.stages(null), page, model));
         return "admin/stages";
     }
 
@@ -182,5 +202,51 @@ public class AdminController {
             ra.addFlashAttribute("erreur", e.getMessage());
             return "redirect:/admin/stages/nouveau";
         }
+    }
+
+    // --- Offres et Candidatures ---
+    @GetMapping("/offres")
+    public String offres(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("offres", paginer(offreApi.offres(), page, model));
+        model.addAttribute("candidatures", offreApi.candidatures(null));
+        model.addAttribute("entreprises", referentiel.entreprises());
+        return "admin/offres";
+    }
+
+    @PostMapping("/offres")
+    public String creerOffre(@RequestParam String titre,
+                             @RequestParam String description,
+                             @RequestParam LocalDate dateLimite,
+                             @RequestParam Long entrepriseId,
+                             RedirectAttributes ra) {
+        try {
+            offreApi.creer(new OffreRequest(titre, description, dateLimite, entrepriseId));
+            ra.addFlashAttribute("succes", "Offre publiée avec succès !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/admin/offres";
+    }
+
+    @PostMapping("/candidatures/{id}/valider")
+    public String validerCandidature(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            offreApi.valider(id);
+            ra.addFlashAttribute("succes", "Candidature acceptée et stage créé automatiquement !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/admin/offres";
+    }
+
+    @PostMapping("/candidatures/{id}/refuser")
+    public String refuserCandidature(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            offreApi.refuser(id);
+            ra.addFlashAttribute("succes", "Candidature refusée.");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/admin/offres";
     }
 }

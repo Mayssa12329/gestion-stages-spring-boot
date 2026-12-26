@@ -143,7 +143,7 @@ public final class Dtos {
     }
 
     // ----- Offres et candidatures -----
-    public record OffreRequest(@NotBlank @Size(max = 150) String titre, @Size(max = 500) String description,
+    public record OffreRequest(@NotBlank @Size(max = 150) String titre, @Size(max = 2000) String description,
                                @NotNull LocalDate dateLimite, @NotNull Long entrepriseId) {
     }
 

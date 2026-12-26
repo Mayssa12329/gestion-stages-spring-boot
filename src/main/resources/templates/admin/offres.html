@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/head :: head('Offres et candidatures')}"></head>
+<body>
+
+<aside th:replace="~{fragments/sidebar :: sidebar('offres')}"></aside>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/topbar :: topbar}"></header>
+
+    <main class="content">
+        <div class="page-header">
+            <div>
+                <div class="page-kicker">Administration</div>
+                <h1 class="page-title">Offres &amp; Candidatures</h1>
+                <p class="page-subtitle">Publiez les offres de stage des entreprises partenaires et validez les candidatures des étudiants.</p>
+            </div>
+        </div>
+
+        <div th:if="${erreur}" style="background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;" th:text="${erreur}"></div>
+        <div th:if="${succes}" style="background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;" th:text="${succes}"></div>
+
+        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; margin-bottom: 24px;">
+            <!-- Liste des offres -->
+            <div class="card-sp">
+                <h3 style="font-size: 16px; font-weight: 700;">Offres de stage</h3>
+                <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+                   th:text="${totalItems} + ' offre(s) publiée(s)'">0 offre</p>
+
+                <table class="table-sp">
+                    <thead>
+                    <tr>
+                        <th>Offre</th>
+                        <th>Entreprise</th>
+                        <th>Date limite</th>
+                        <th>Statut</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${offres}">
+                        <td>
+                            <strong th:text="${o.titre}">Titre</strong>
+                            <div style="font-size: 12px; color: #667085;" th:text="${o.description}">Description</div>
+                        </td>
+                        <td th:text="${o.entreprise}">Entreprise</td>
+                        <td th:text="${o.dateLimite}">Date</td>
+                        <td><span class="badge-sp badge-success" th:text="${o.statut}">OUVERTE</span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(offres)}">
+                        <td colspan="4" style="text-align: center; color: #667085;">Aucune offre publiée.</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div th:replace="~{fragments/pagination :: pagination('/admin/offres')}"></div>
+            </div>
+
+            <!-- Formulaire publier une offre -->
+            <div class="card-sp">
+                <h3 style="font-size: 16px; font-weight: 700;">Publier une offre</h3>
+                <p class="kpi-label" style="font-size: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #EAECF0;">
+                    Nouvelle offre de stage partenaire
+                </p>
+
+                <form th:action="@{/admin/offres}" method="post">
+                    <div style="margin-bottom: 12px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Entreprise *</label>
+                        <select name="entrepriseId" required style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                            <option th:each="ent : ${entreprises}" th:value="${ent.id}" th:text="${ent.nom}"></option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Titre *</label>
+                        <input type="text" name="titre" maxlength="150" placeholder="Ex. Stage Spring Boot / Angular" required
+                               style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Date limite *</label>
+                        <input type="date" name="dateLimite" required
+                               style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Description</label>
+                        <textarea name="description" rows="5" placeholder="Missions et technologies..."
+                                  style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
+                        <i class="bi bi-megaphone"></i> Publier l'offre
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Candidatures reçues -->
+        <div class="card-sp">
+            <h3 style="font-size: 16px; font-weight: 700;">Candidatures reçues</h3>
+            <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+               th:text="${#lists.size(candidatures)} + ' candidature(s)'">0 candidature</p>
+
+            <table class="table-sp">
+                <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Offre</th>
+                    <th>CV</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${candidatures}">
+                    <td><strong th:text="${c.etudiant}">Étudiant</strong></td>
+                    <td th:text="${c.offre}">Offre</td>
+                    <td>
+                        <a th:href="${c.lienCV}" target="_blank" style="color: #5B46E5; text-decoration: none; font-weight: 500;">
+                            <i class="bi bi-file-earmark-person"></i> Voir CV
+                        </a>
+                    </td>
+                    <td>
+                        <span th:if="${c.statut.name() == 'EN_ATTENTE'}" class="badge-sp badge-warning">En attente</span>
+                        <span th:if="${c.statut.name() == 'ACCEPTEE'}" class="badge-sp badge-success">Acceptée</span>
+                        <span th:if="${c.statut.name() == 'REFUSEE'}" class="badge-sp badge-neutral">Refusée</span>
+                    </td>
+                    <td>
+                        <div th:if="${c.statut.name() == 'EN_ATTENTE'}" style="display: flex; gap: 6px;">
+                            <form th:action="@{/admin/candidatures/{id}/valider(id=${c.id})}" method="post">
+                                <button type="submit" class="btn-primary-sp" style="padding: 6px 10px; font-size: 12px;">
+                                    <i class="bi bi-check2"></i> Accepter
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/candidatures/{id}/refuser(id=${c.id})}" method="post">
+                                <button type="submit" class="btn-outline-sp" style="padding: 6px 10px; font-size: 12px; color: #B42318;">
+                                    Refuser
+                                </button>
+                            </form>
+                        </div>
+                        <span th:unless="${c.statut.name() == 'EN_ATTENTE'}" style="font-size: 12px; color: #667085;">Traitée</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(candidatures)}">
+                    <td colspan="5" style="text-align: center; color: #667085;">Aucune candidature reçue.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</div>
+
+</body>
+</html>

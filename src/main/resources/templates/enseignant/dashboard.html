@@ -54,7 +54,7 @@
                         <div class="icon-box icon-purple"><i class="bi bi-people"></i></div>
                         <span class="kpi-label">Étudiants suivis</span>
                     </div>
-                    <div class="kpi-value">8</div>
+                    <div class="kpi-value" th:text="${#lists.size(stages)}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Stagiaires qui vous sont affectés
                     </div>
                 </div>
@@ -63,7 +63,7 @@
                         <div class="icon-box icon-blue"><i class="bi bi-calendar-event"></i></div>
                         <span class="kpi-label">Réunions prévues</span>
                     </div>
-                    <div class="kpi-value">3</div>
+                    <div class="kpi-value" th:text="${#lists.size(reunions)}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Cette semaine</div>
                 </div>
                 <div class="card-sp">
@@ -71,7 +71,7 @@
                         <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
                         <span class="kpi-label">Étapes à valider</span>
                     </div>
-                    <div class="kpi-value">4</div>
+                    <div class="kpi-value" th:text="${aValider}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Déclarations en attente</div>
                 </div>
                 <div class="card-sp">
@@ -79,7 +79,7 @@
                         <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
                         <span class="kpi-label">Étapes validées</span>
                     </div>
-                    <div class="kpi-value">12</div>
+                    <div class="kpi-value" th:text="${validees}">0</div>
                     <div class="kpi-label" style="font-size: 12px; margin-top: 4px;">Depuis le début du semestre</div>
                 </div>
             </div>
@@ -107,29 +107,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Amira Ben Salem</strong></td>
-                                <td>DataNova</td>
-                                <td>Développement</td>
-                                <td><span class="badge-sp badge-warning">À valider</span></td>
+                            <tr th:each="s : ${stages}">
+                                <td><strong th:text="${s.etudiant}">Étudiant</strong></td>
+                                <td th:text="${s.entreprise}">Entreprise</td>
+                                <td th:text="${s.sujet}">Sujet</td>
+                                <td><span class="badge-sp badge-info" th:text="${s.statut}">Statut</span></td>
                             </tr>
-                            <tr>
-                                <td><strong>Mehdi Kallel</strong></td>
-                                <td>SoftLink</td>
-                                <td>Analyse des besoins</td>
-                                <td><span class="badge-sp badge-success">Validée</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Sara Jaziri</strong></td>
-                                <td>CloudWorks</td>
-                                <td>Tests</td>
-                                <td><span class="badge-sp badge-warning">À valider</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Adam Gharbi</strong></td>
-                                <td>InfraLab</td>
-                                <td>Cadrage</td>
-                                <td><span class="badge-sp badge-success">Validée</span></td>
+                            <tr th:if="${#lists.isEmpty(stages)}">
+                                <td colspan="4" style="text-align: center; color: #667085;">Aucun stagiaire affecté.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -141,39 +127,21 @@
                         <p class="kpi-label" style="font-size: 12px; margin-bottom: 16px;">Votre agenda de suivi</p>
 
                         <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <a th:href="@{/enseignant/reunions}"
+                            <a th:each="r : ${reunions}" th:href="@{/enseignant/reunions}"
                                 style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div class="avatar-soft"><i class="bi bi-calendar-event"></i></div>
                                     <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Point avec Amira</div>
-                                        <div style="font-size: 12px; color: #667085;">8 mars · 10 h 00</div>
+                                        <div style="font-size: 14px; font-weight: 600;" th:text="${r.lieu}">Lieu</div>
+                                        <div style="font-size: 12px; color: #667085;" th:text="${#temporals.format(r.date, 'dd/MM/yyyy · HH:mm')}">Date</div>
                                     </div>
                                 </div>
                                 <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
                             </a>
-                            <a th:href="@{/enseignant/reunions}"
-                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0; border-bottom: 1px solid #EAECF0;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-calendar-event"></i></div>
-                                    <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Point avec Mehdi</div>
-                                        <div style="font-size: 12px; color: #667085;">9 mars · 14 h 30</div>
-                                    </div>
-                                </div>
-                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
-                            </a>
-                            <a th:href="@{/enseignant/reunions}"
-                                style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; padding: 10px 0;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div class="avatar-soft"><i class="bi bi-calendar-event"></i></div>
-                                    <div>
-                                        <div style="font-size: 14px; font-weight: 600;">Point avec Sara</div>
-                                        <div style="font-size: 12px; color: #667085;">11 mars · 09 h 00</div>
-                                    </div>
-                                </div>
-                                <i class="bi bi-chevron-right" style="color: #98A2B3;"></i>
-                            </a>
+                            <div th:if="${#lists.isEmpty(reunions)}"
+                                 style="font-size: 13px; color: #667085; padding: 12px 0;">
+                                Aucune réunion planifiée pour le moment.
+                            </div>
                         </div>
                     </div>
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<body>
+<div th:fragment="pagination(baseUrl)" th:if="${totalPages != null && totalPages > 0}"
+     style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid #EAECF0; font-size: 13px; color: #667085;">
+    <span th:text="'Page ' + (${currentPage} + 1) + ' sur ' + ${totalPages} + ' (' + ${totalItems} + ' résultats)'">
+        Page 1 sur 1
+    </span>
+
+    <div style="display: flex; gap: 6px; align-items: center;">
+        <a th:if="${currentPage > 0}" th:href="@{${baseUrl}(page=${currentPage - 1})}"
+           style="padding: 6px 10px; border: 1px solid #EAECF0; border-radius: 8px; text-decoration: none; color: #475467;">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+
+        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{${baseUrl}(page=${i})}"
+           th:text="${i + 1}"
+           th:style="${i == currentPage}
+                ? 'padding: 6px 11px; border-radius: 8px; text-decoration: none; background: #EEF0FF; color: #5B46E5; font-weight: 700;'
+                : 'padding: 6px 11px; border: 1px solid #EAECF0; border-radius: 8px; text-decoration: none; color: #475467;'">
+            1
+        </a>
+
+        <a th:if="${currentPage + 1 < totalPages}" th:href="@{${baseUrl}(page=${currentPage + 1})}"
+           style="padding: 6px 10px; border: 1px solid #EAECF0; border-radius: 8px; text-decoration: none; color: #475467;">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+</div>
+</body>
+</html>

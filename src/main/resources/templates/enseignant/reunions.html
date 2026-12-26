@@ -21,51 +21,36 @@
             </div>
 
             <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start;">
-                <!-- Liste des réunions -->
                 <div class="card-sp">
                     <h3 style="font-size: 16px; font-weight: 700;">Agenda des réunions</h3>
-                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;">3 réunions prévues cette semaine
-                    </p>
+                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+                        th:text="${#lists.size(reunions)} + ' réunion(s) enregistrée(s)'">0 réunion</p>
 
                     <table class="table-sp">
                         <thead>
                             <tr>
-                                <th>Stagiaire</th>
                                 <th>Date &amp; Heure</th>
-                                <th>Objet</th>
+                                <th>Lieu</th>
+                                <th>Compte rendu</th>
                                 <th>Statut</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Amira Ben Salem</strong></td>
-                                <td>8 mars · 10 h 00</td>
-                                <td>Revue du module REST</td>
+                            <tr th:each="r : ${reunions}">
+                                <td th:text="${#temporals.format(r.date, 'dd/MM/yyyy HH:mm')}">Date</td>
+                                <td><strong th:text="${r.lieu}">Lieu</strong></td>
+                                <td th:text="${r.compteRendu != null ? r.compteRendu : '—'}">—</td>
                                 <td><span class="badge-sp badge-info">Prévue</span></td>
                             </tr>
-                            <tr>
-                                <td><strong>Mehdi Kallel</strong></td>
-                                <td>9 mars · 14 h 30</td>
-                                <td>Validation cahier des charges</td>
-                                <td><span class="badge-sp badge-info">Prévue</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Sara Jaziri</strong></td>
-                                <td>11 mars · 09 h 00</td>
-                                <td>Point tests &amp; déploiement</td>
-                                <td><span class="badge-sp badge-info">Prévue</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Adam Gharbi</strong></td>
-                                <td>2 mars · 11 h 00</td>
-                                <td>Réunion de cadrage</td>
-                                <td><span class="badge-sp badge-success">Terminée</span></td>
+                            <tr th:if="${#lists.isEmpty(reunions)}">
+                                <td colspan="4" style="text-align: center; color: #667085;">Aucune réunion planifiée.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
+                    <div th:replace="~{fragments/pagination :: pagination('/enseignant/reunions')}"></div>
                 </div>
 
-                <!-- Formulaire planification -->
                 <div class="card-sp">
                     <h3 style="font-size: 16px; font-weight: 700;">Planifier une réunion</h3>
                     <p class="kpi-label"
@@ -73,17 +58,21 @@
                         Nouveau rendez-vous de suivi
                     </p>
 
-                    <form action="#" method="post">
+                    <div th:if="${erreur}"
+                        style="background: #FEF3F2; color: #B42318; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${erreur}"></div>
+                    <div th:if="${succes}"
+                        style="background: #ECFDF3; color: #027A48; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${succes}"></div>
+
+                    <form th:action="@{/enseignant/reunions}" method="post">
                         <div style="margin-bottom: 14px;">
-                            <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étudiant
-                                *</label>
-                            <select
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Stage
+                                / Étudiant *</label>
+                            <select name="stageId" required
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Amira Ben Salem</option>
-                                <option>Mehdi Kallel</option>
-                                <option>Sara Jaziri</option>
-                                <option>Adam Gharbi</option>
+                                <option th:each="s : ${stages}" th:value="${s.id}"
+                                    th:text="${s.etudiant + ' — ' + s.sujet}"></option>
                             </select>
                         </div>
 
@@ -91,23 +80,23 @@
                             <div>
                                 <label
                                     style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Date
-                                    *</label>
-                                <input type="date"
+                                    (future) *</label>
+                                <input type="date" name="date" required
                                     style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
                             </div>
                             <div>
                                 <label
                                     style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Heure
                                     *</label>
-                                <input type="time"
+                                <input type="time" name="heure" required
                                     style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
                             </div>
                         </div>
 
                         <div style="margin-bottom: 18px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Objet
-                                de la réunion *</label>
-                            <input type="text" placeholder="Ex. Point d'avancement sprint 2"
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Lieu /
+                                Salle *</label>
+                            <input type="text" name="lieu" placeholder="Ex. Salle B12 ou Google Meet" required
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
                         </div>
 

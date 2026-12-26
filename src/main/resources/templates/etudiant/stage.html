@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Informations du stage')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-etudiant :: sidebar('stage')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-etudiant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Mon stage</div>
+                    <h1 class="page-title">Informations du stage</h1>
+                    <p class="page-subtitle">Retrouvez les détails de votre stage, votre entreprise d'accueil et votre
+                        encadrant.</p>
+                </div>
+                <a th:href="@{/etudiant/avancement}" class="btn-primary-sp">
+                    <i class="bi bi-plus-lg"></i> Déclarer mon avancement
+                </a>
+            </div>
+
+            <div th:if="${stage != null}"
+                style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start;">
+                <div class="card-sp">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="font-size: 16px; font-weight: 700;">Détails du sujet</h3>
+                        <span class="badge-sp badge-info" th:text="${stage.statut}">En cours</span>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <div class="kpi-label" style="font-size: 12px;">Intitulé du stage</div>
+                        <div style="font-size: 16px; font-weight: 700; margin-top: 2px;" th:text="${stage.sujet}">Sujet
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 18px;">
+                        <div class="kpi-label" style="font-size: 12px;">Étudiant stagiaire</div>
+                        <div style="font-size: 14px; font-weight: 600; margin-top: 2px;" th:text="${stage.etudiant}">
+                            Étudiant</div>
+                    </div>
+
+                    <div
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 14px; border-top: 1px solid #EAECF0;">
+                        <div>
+                            <div class="kpi-label" style="font-size: 12px;">Date de début</div>
+                            <div style="font-size: 14px; font-weight: 600; margin-top: 2px;"
+                                th:text="${stage.dateDebut != null ? stage.dateDebut : 'À définir'}">—</div>
+                        </div>
+                        <div>
+                            <div class="kpi-label" style="font-size: 12px;">Date de fin</div>
+                            <div style="font-size: 14px; font-weight: 600; margin-top: 2px;"
+                                th:text="${stage.dateFin != null ? stage.dateFin : 'À définir'}">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="card-sp">
+                        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">Entreprise d'accueil</h3>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar-soft"><i class="bi bi-building"></i></div>
+                            <div>
+                                <strong th:text="${stage.entreprise}">Entreprise</strong>
+                                <div style="font-size: 12px; color: #667085;">Entreprise partenaire</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-sp">
+                        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">Enseignant encadrant</h3>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar-soft"><i class="bi bi-mortarboard"></i></div>
+                            <div>
+                                <strong
+                                    th:text="${stage.encadrant != null ? stage.encadrant : 'Non affecté'}">Encadrant</strong>
+                                <div style="font-size: 12px; color: #667085;">Encadrant pédagogique</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${stage == null}" class="card-sp" style="text-align: center; color: #667085;">
+                Aucun stage enregistré pour le moment.
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

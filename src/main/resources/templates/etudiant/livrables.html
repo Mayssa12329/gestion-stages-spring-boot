@@ -36,22 +36,24 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Note de cadrage</strong></td>
-                                <td>Cadrage</td>
-                                <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                            class="bi bi-link-45deg"></i> note-cadrage.pdf</a></td>
-                                <td>5 févr. 2027</td>
+                            <tr th:each="liv : ${livrables}">
+                                <td><strong th:text="${liv.titre}">Titre</strong></td>
+                                <td>Stage</td>
+                                <td>
+                                    <a th:href="${liv.lien}" target="_blank"
+                                        style="color: #5B46E5; text-decoration: none; font-weight: 500;">
+                                        <i class="bi bi-link-45deg"></i> <span th:text="${liv.lien}">Lien</span>
+                                    </a>
+                                </td>
+                                <td th:text="${liv.dateDepot}">Date</td>
                             </tr>
-                            <tr>
-                                <td><strong>Synthèse des besoins &amp; UML</strong></td>
-                                <td>Analyse des besoins</td>
-                                <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                            class="bi bi-link-45deg"></i> github.com/amira/docs</a></td>
-                                <td>19 févr. 2027</td>
+                            <tr th:if="${#lists.isEmpty(livrables)}">
+                                <td colspan="4" style="text-align: center; color: #667085;">Aucun livrable déposé pour
+                                    le moment.</td>
                             </tr>
                         </tbody>
                     </table>
+                    <div th:replace="~{fragments/pagination :: pagination('/etudiant/livrables')}"></div>
                 </div>
 
                 <!-- Formulaire dépôt -->
@@ -62,40 +64,27 @@
                         Partager un nouveau lien ou document
                     </p>
 
-                    <form action="#" method="post">
+                    <div th:if="${erreur}"
+                        style="background: #FEF3F2; color: #B42318; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${erreur}"></div>
+                    <div th:if="${succes}"
+                        style="background: #ECFDF3; color: #027A48; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${succes}"></div>
+
+                    <form th:if="${stage != null}" th:action="@{/etudiant/livrables}" method="post">
+                        <input type="hidden" name="stageId" th:value="${stage.id}">
                         <div style="margin-bottom: 14px;">
                             <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Titre
                                 du livrable *</label>
-                            <input type="text" placeholder="Ex. Code source Sprint 1"
+                            <input type="text" name="titre" placeholder="Ex. Code source Sprint 1" required
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
                         </div>
-
-                        <div style="margin-bottom: 14px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étape
-                                associée *</label>
-                            <select
-                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Développement</option>
-                                <option>Tests et bilan</option>
-                                <option>Cadrage</option>
-                                <option>Analyse des besoins</option>
-                            </select>
-                        </div>
-
-                        <div style="margin-bottom: 14px;">
+                        <div style="margin-bottom: 18px;">
                             <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Lien
                                 URL *</label>
-                            <input type="url" placeholder="https://github.com/..."
+                            <input type="url" name="lien" placeholder="https://github.com/..." required
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
                         </div>
-
-                        <div style="margin-bottom: 18px;">
-                            <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Description</label>
-                            <textarea rows="3" placeholder="Remarques complémentaires..."
-                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
-                        </div>
-
                         <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
                             <i class="bi bi-upload"></i> Enregistrer le livrable
                         </button>

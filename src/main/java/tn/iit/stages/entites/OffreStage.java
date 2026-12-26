@@ -37,7 +37,7 @@ public class OffreStage {
     @Column(nullable = false, length = 150)
     private String titre;
 
-    @Column(length = 500)
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "date_limite", nullable = false)

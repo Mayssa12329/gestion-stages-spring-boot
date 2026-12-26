@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments/head :: head('Mon avancement')}"></head>
+
+<body>
+
+    <aside th:replace="~{fragments/sidebar-etudiant :: sidebar('avancement')}"></aside>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/topbar-etudiant :: topbar}"></header>
+
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Mon stage</div>
+                    <h1 class="page-title">Mon avancement</h1>
+                    <p class="page-subtitle">Déclarez l'avancement de vos travaux et suivez votre historique.</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start;">
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Avancements déclarés</h3>
+                    <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+                        th:text="${#lists.size(avancements)} + ' déclaration(s)'">0 déclaration</p>
+
+                    <table class="table-sp">
+                        <thead>
+                            <tr>
+                                <th>Travaux réalisés</th>
+                                <th>Date</th>
+                                <th>Avancement</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="av : ${avancements}">
+                                <td><strong th:text="${av.description}">Description</strong></td>
+                                <td th:text="${av.date}">Date</td>
+                                <td th:text="${av.pourcentage + ' %'}">0 %</td>
+                                <td><span class="badge-sp badge-info">Déclaré</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(avancements)}">
+                                <td colspan="4" style="text-align: center; color: #667085;">Aucun avancement déclaré
+                                    pour le moment.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:replace="~{fragments/pagination :: pagination('/etudiant/avancement')}"></div>
+                </div>
+
+                <div class="card-sp">
+                    <h3 style="font-size: 16px; font-weight: 700;">Déclarer un avancement</h3>
+                    <p class="kpi-label"
+                        style="font-size: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #EAECF0;">
+                        Soumettre une mise à jour à votre encadrant
+                    </p>
+
+                    <div th:if="${erreur}"
+                        style="background: #FEF3F2; color: #B42318; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${erreur}"></div>
+                    <div th:if="${succes}"
+                        style="background: #ECFDF3; color: #027A48; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${succes}"></div>
+
+                    <form th:if="${stage != null}" th:action="@{/etudiant/avancement}" method="post">
+                        <input type="hidden" name="stageId" th:value="${stage.id}">
+                        <div style="margin-bottom: 14px;">
+                            <label
+                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Pourcentage
+                                d'avancement (%) *</label>
+                            <input type="number" name="pourcentage" min="0" max="100" value="50" required
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 18px;">
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Résumé
+                                des travaux réalisés *</label>
+                            <textarea name="description" rows="4" required
+                                placeholder="Décrivez ce que vous avez réalisé cette semaine..."
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
+                            <i class="bi bi-check2-circle"></i> Soumettre l'avancement
+                        </button>
+                    </form>
+                    <div th:if="${stage == null}" style="font-size: 13px; color: #667085;">
+                        Aucun stage actif associé pour le moment.
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+
+</body>
+
+</html>

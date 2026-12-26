@@ -28,42 +28,19 @@
                         espace</p>
 
                     <div style="display: flex; flex-direction: column; gap: 14px;">
-                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
+                        <div th:each="obs : ${observations}"
+                            style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <strong>Amira Ben Salem</strong>
-                                <span style="font-size: 12px; color: #667085;">6 mars 2027</span>
+                                <span class="badge-sp badge-info">Observation</span>
+                                <span style="font-size: 12px; color: #667085;" th:text="${obs.date}">Date</span>
                             </div>
-                            <span class="badge-sp badge-info" style="margin-bottom: 8px;">Recommandation</span>
-                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
-                                Bonne progression sur les contrôleurs MVC. Penser à ajouter la validation des
-                                formulaires (@Valid) avant la prochaine réunion.
+                            <p style="font-size: 13px; color: #475467; line-height: 1.5;" th:text="${obs.texte}">Texte
                             </p>
                         </div>
-
-                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
-                            <div
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <strong>Mehdi Kallel</strong>
-                                <span style="font-size: 12px; color: #667085;">4 mars 2027</span>
-                            </div>
-                            <span class="badge-sp badge-success" style="margin-bottom: 8px;">Observation</span>
-                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
-                                Diagrammes UML clairs et complets. L'étape d'analyse des besoins est validée.
-                            </p>
-                        </div>
-
-                        <div style="border: 1px solid #EAECF0; border-radius: 12px; padding: 14px;">
-                            <div
-                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <strong>Sara Jaziri</strong>
-                                <span style="font-size: 12px; color: #667085;">2 mars 2027</span>
-                            </div>
-                            <span class="badge-sp badge-warning" style="margin-bottom: 8px;">Point d'attention</span>
-                            <p style="font-size: 13px; color: #475467; line-height: 1.5;">
-                                Compléter les tests d'intégration sur le dépôt GitHub avant le passage en soutenance
-                                blanche.
-                            </p>
+                        <div th:if="${#lists.isEmpty(observations)}"
+                            style="font-size: 13px; color: #667085; text-align: center; padding: 16px;">
+                            Aucune observation publiée pour le moment.
                         </div>
                     </div>
                 </div>
@@ -76,39 +53,30 @@
                         Envoyer un retour à un stagiaire
                     </p>
 
-                    <form action="#" method="post">
+                    <div th:if="${erreur}"
+                        style="background: #FEF3F2; color: #B42318; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${erreur}"></div>
+                    <div th:if="${succes}"
+                        style="background: #ECFDF3; color: #027A48; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;"
+                        th:text="${succes}"></div>
+
+                    <form th:action="@{/enseignant/observations}" method="post">
                         <div style="margin-bottom: 14px;">
-                            <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Étudiant
-                                *</label>
-                            <select
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Stage
+                                / Étudiant *</label>
+                            <select name="stageId" required
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Amira Ben Salem</option>
-                                <option>Mehdi Kallel</option>
-                                <option>Sara Jaziri</option>
-                                <option>Adam Gharbi</option>
+                                <option th:each="s : ${stages}" th:value="${s.id}"
+                                    th:text="${s.etudiant + ' — ' + s.sujet}"></option>
                             </select>
                         </div>
-
-                        <div style="margin-bottom: 14px;">
-                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Type
-                                *</label>
-                            <select
-                                style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px;">
-                                <option>Observation</option>
-                                <option>Recommandation</option>
-                                <option>Point d'attention</option>
-                            </select>
-                        </div>
-
                         <div style="margin-bottom: 18px;">
                             <label
-                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Message
-                                *</label>
-                            <textarea rows="5" placeholder="Rédigez votre observation ou recommandation..."
+                                style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Observation
+                                / Recommandation *</label>
+                            <textarea name="texte" rows="5" required placeholder="Rédigez votre observation..."
                                 style="width: 100%; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 14px; font-family: inherit;"></textarea>
                         </div>
-
                         <button type="submit" class="btn-primary-sp" style="width: 100%; justify-content: center;">
                             <i class="bi bi-send"></i> Publier l'observation
                         </button>

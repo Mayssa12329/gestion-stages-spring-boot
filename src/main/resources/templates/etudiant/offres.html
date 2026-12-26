@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/head :: head('Offres de stage')}"></head>
+<body>
+
+<aside th:replace="~{fragments/sidebar-etudiant :: sidebar('offres')}"></aside>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/topbar-etudiant :: topbar}"></header>
+
+    <main class="content">
+        <div class="page-header">
+            <div>
+                <div class="page-kicker">Mon stage</div>
+                <h1 class="page-title">Offres de stage</h1>
+                <p class="page-subtitle">Consultez les offres ouvertes et postulez en joignant le lien de votre CV.</p>
+            </div>
+        </div>
+
+        <div th:if="${erreur}" style="background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;" th:text="${erreur}"></div>
+        <div th:if="${succes}" style="background: #ECFDF3; color: #027A48; border: 1px solid #ABEFC6; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px;" th:text="${succes}"></div>
+
+        <!-- Offres disponibles -->
+        <div class="card-sp" style="margin-bottom: 24px;">
+            <h3 style="font-size: 16px; font-weight: 700;">Offres disponibles</h3>
+            <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+               th:text="${totalItems} + ' offre(s) disponible(s)'">0 offre</p>
+
+            <table class="table-sp">
+                <thead>
+                <tr>
+                    <th>Offre</th>
+                    <th>Entreprise</th>
+                    <th>Date limite</th>
+                    <th>Postuler</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${offres}">
+                    <td>
+                        <strong th:text="${o.titre}">Titre</strong>
+                        <div style="font-size: 12px; color: #667085;" th:text="${o.description}">Description</div>
+                    </td>
+                    <td th:text="${o.entreprise}">Entreprise</td>
+                    <td th:text="${o.dateLimite}">Date</td>
+                    <td>
+                        <form th:if="${o.statut.name() == 'OUVERTE'}" th:action="@{/etudiant/offres/postuler}" method="post"
+                              style="display: flex; gap: 6px; align-items: center;">
+                            <input type="hidden" name="offreId" th:value="${o.id}">
+                            <input type="url" name="lienCV" placeholder="https://.../cv.pdf" required
+                                   style="padding: 6px 10px; border: 1px solid #EAECF0; border-radius: 8px; font-size: 12px; width: 170px;">
+                            <button type="submit" class="btn-primary-sp" style="padding: 6px 12px; font-size: 12px;">
+                                Postuler
+                            </button>
+                        </form>
+                        <span th:unless="${o.statut.name() == 'OUVERTE'}" class="badge-sp badge-neutral">Fermée</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(offres)}">
+                    <td colspan="4" style="text-align: center; color: #667085;">Aucune offre disponible pour le moment.</td>
+                </tr>
+                </tbody>
+            </table>
+            <div th:replace="~{fragments/pagination :: pagination('/etudiant/offres')}"></div>
+        </div>
+
+        <!-- Mes candidatures -->
+        <div class="card-sp">
+            <h3 style="font-size: 16px; font-weight: 700;">Mes candidatures</h3>
+            <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+               th:text="${#lists.size(candidatures)} + ' candidature(s) envoyée(s)'">0 candidature</p>
+
+            <table class="table-sp">
+                <thead>
+                <tr>
+                    <th>Offre</th>
+                    <th>Date</th>
+                    <th>Lien CV</th>
+                    <th>Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${candidatures}">
+                    <td><strong th:text="${c.offre}">Offre</strong></td>
+                    <td th:text="${c.dateCandidature}">Date</td>
+                    <td>
+                        <a th:href="${c.lienCV}" target="_blank" style="color: #5B46E5; text-decoration: none; font-weight: 500;">
+                            <i class="bi bi-link-45deg"></i> Mon CV
+                        </a>
+                    </td>
+                    <td>
+                        <span th:if="${c.statut.name() == 'EN_ATTENTE'}" class="badge-sp badge-warning">En attente</span>
+                        <span th:if="${c.statut.name() == 'ACCEPTEE'}" class="badge-sp badge-success">Acceptée</span>
+                        <span th:if="${c.statut.name() == 'REFUSEE'}" class="badge-sp badge-neutral">Refusée</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(candidatures)}">
+                    <td colspan="4" style="text-align: center; color: #667085;">Vous n'avez pas encore postulé à une offre.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</div>
+
+</body>
+</html>

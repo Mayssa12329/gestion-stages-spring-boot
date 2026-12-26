@@ -57,6 +57,12 @@
                     </a>
                 </li>
                 <li>
+                    <a th:href="@{/admin/offres}" class="nav-link"
+                        th:classappend="${activePage == 'offres'} ? ' active'">
+                        <i class="bi bi-megaphone"></i> Offres &amp; Candidatures
+                    </a>
+                </li>
+                <li>
                     <a th:href="@{/admin/statistiques}" class="nav-link"
                         th:classappend="${activePage == 'statistiques'} ? ' active'">
                         <i class="bi bi-bar-chart-line"></i> Statistiques
@@ -65,12 +71,17 @@
             </ul>
         </div>
 
-        <div class="sidebar-footer">
-            <div class="avatar-soft"><i class="bi bi-person"></i></div>
-            <div>
-                <div style="font-size: 13px; font-weight: 600;">Administration</div>
-                <div style="font-size: 11px; color: #667085;">Espace connecté</div>
+        <div class="sidebar-footer" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="avatar-soft"><i class="bi bi-person"></i></div>
+                <div>
+                    <div style="font-size: 13px; font-weight: 600;">Administration</div>
+                    <div style="font-size: 11px; color: #667085;">Espace connecté</div>
+                </div>
             </div>
+            <a th:href="@{/logout}" title="Déconnexion" style="color: #667085; font-size: 17px; padding: 6px; border-radius: 8px; text-decoration: none;">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
         </div>
     </aside>
 

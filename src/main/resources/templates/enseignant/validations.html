@@ -24,21 +24,21 @@
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-amber"><i class="bi bi-clock"></i></div>
                     <div>
-                        <div class="kpi-value">4</div>
+                        <div class="kpi-value" th:text="${aValider}">0</div>
                         <div class="kpi-label">Étapes en attente</div>
                     </div>
                 </div>
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
                     <div>
-                        <div class="kpi-value">12</div>
+                        <div class="kpi-value" th:text="${validees}">0</div>
                         <div class="kpi-label">Étapes validées</div>
                     </div>
                 </div>
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-purple"><i class="bi bi-file-earmark-check"></i></div>
                     <div>
-                        <div class="kpi-value">16</div>
+                        <div class="kpi-value" th:text="${#lists.size(etapes)}">0</div>
                         <div class="kpi-label">Total des déclarations</div>
                     </div>
                 </div>
@@ -60,47 +60,71 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td><strong>Amira Ben Salem</strong></td>
-                            <td>Développement</td>
-                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                        class="bi bi-link-45deg"></i> github.com/amira/stage</a></td>
-                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                        <tr th:each="etape : ${etapes}">
+                            <td><strong th:text="${etape.libelle}">Étape</strong></td>
+                            <td th:text="${etape.dateValidation != null ? etape.dateValidation : 'En attente'}">—</td>
                             <td>
-                                <button type="button" class="btn-primary-sp"
-                                    style="padding: 6px 12px; font-size: 12px;">
-                                    <i class="bi bi-check2"></i> Valider
-                                </button>
+                                <span th:if="${etape.validee}" class="badge-sp badge-success">Validée</span>
+                                <span th:unless="${etape.validee}" class="badge-sp badge-warning">À valider</span>
+                            </td>
+                            <td>
+                                <form th:unless="${etape.validee}"
+                                    th:action="@{/enseignant/validations/{id}/valider(id=${etape.id})}" method="post"
+                                    style="display: inline;">
+                                    <button type="submit" class="btn-primary-sp"
+                                        style="padding: 6px 12px; font-size: 12px;">
+                                        <i class="bi bi-check2"></i> Valider
+                                    </button>
+                                </form>
+                                <span th:if="${etape.validee}" style="font-size: 12px; color: #667085;">Validée</span>
                             </td>
                         </tr>
+                        <tr th:if="${#lists.isEmpty(etapes)}">
+                            <td colspan="4" style="text-align: center; color: #667085;">Aucune étape définie. Ajoutez-en
+                                une ci-dessous !</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <form th:action="@{/enseignant/validations/ajouter}" method="post"
+                    style="display: flex; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #EAECF0;">
+                    <select name="stageId" required
+                        style="padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px;">
+                        <option th:each="s : ${stages}" th:value="${s.id}" th:text="${s.etudiant + ' — ' + s.sujet}">
+                        </option>
+                    </select>
+                    <input type="text" name="libelle" placeholder="Nouvelle étape (ex. Analyse des besoins)" required
+                        style="flex: 1; padding: 10px 12px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px;">
+                    <button type="submit" class="btn-primary-sp"><i class="bi bi-plus-lg"></i> Ajouter étape</button>
+                </form>
+            </div>
+
+            <div class="card-sp" style="margin-top: 20px;">
+                <h3 style="font-size: 16px; font-weight: 700;">Livrables déposés par mes stagiaires</h3>
+                <p class="kpi-label" style="font-size: 12px; margin-bottom: 12px;"
+                   th:text="${#lists.size(livrables)} + ' livrable(s) soumis'">0 livrable</p>
+
+                <table class="table-sp">
+                    <thead>
                         <tr>
-                            <td><strong>Sara Jaziri</strong></td>
-                            <td>Tests</td>
-                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                        class="bi bi-link-45deg"></i> rapport-tests.pdf</a></td>
-                            <td><span class="badge-sp badge-warning">À valider</span></td>
+                            <th>Étudiant</th>
+                            <th>Titre</th>
+                            <th>Lien</th>
+                            <th>Date de dépôt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${livrables}">
+                            <td><strong th:text="${item.etudiant}">Étudiant</strong></td>
+                            <td th:text="${item.livrable.titre}">Titre</td>
                             <td>
-                                <button type="button" class="btn-primary-sp"
-                                    style="padding: 6px 12px; font-size: 12px;">
-                                    <i class="bi bi-check2"></i> Valider
-                                </button>
+                                <a th:href="${item.livrable.lien}" target="_blank" style="color: #5B46E5; text-decoration: none; font-weight: 500;">
+                                    <i class="bi bi-link-45deg"></i> <span th:text="${item.livrable.lien}">Lien</span>
+                                </a>
                             </td>
+                            <td th:text="${item.livrable.dateDepot}">Date</td>
                         </tr>
-                        <tr>
-                            <td><strong>Mehdi Kallel</strong></td>
-                            <td>Analyse des besoins</td>
-                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                        class="bi bi-link-45deg"></i> cahier-charges.pdf</a></td>
-                            <td><span class="badge-sp badge-success">Validée</span></td>
-                            <td><span style="font-size: 12px; color: #667085;">Validée le 4 mars</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Adam Gharbi</strong></td>
-                            <td>Cadrage</td>
-                            <td><a href="#" style="color: #5B46E5; text-decoration: none; font-weight: 500;"><i
-                                        class="bi bi-link-45deg"></i> fiche-cadrage.pdf</a></td>
-                            <td><span class="badge-sp badge-success">Validée</span></td>
-                            <td><span style="font-size: 12px; color: #667085;">Validée le 1er mars</span></td>
+                        <tr th:if="${#lists.isEmpty(livrables)}">
+                            <td colspan="4" style="text-align: center; color: #667085;">Aucun livrable déposé pour le moment.</td>
                         </tr>
                     </tbody>
                 </table>

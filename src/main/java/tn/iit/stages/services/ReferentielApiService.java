@@ -31,7 +31,7 @@ public class ReferentielApiService {
     this.utilisateurs = utilisateurs;
     this.enseignantService = enseignantService;
     this.passwordEncoder = passwordEncoder;
-}
+ }
 
     // Étudiants
     public List<EtudiantResponse> etudiants() {
