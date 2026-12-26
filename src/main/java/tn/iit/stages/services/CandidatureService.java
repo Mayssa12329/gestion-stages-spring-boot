@@ -47,8 +47,7 @@ public class CandidatureService {
                 "Cet étudiant a déjà un stage non clôturé");
 
         candidature.accepter();
-        OffreStage offre = candidature.getOffre();
-        return stageRepository.save(new Stage(offre.getTitre(), etudiant, offre.getEntreprise()));
+        return stageRepository.save(new Stage(candidature));
     }
 
     public void refuserCandidature(Candidature candidature) {

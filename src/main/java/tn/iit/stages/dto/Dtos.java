@@ -59,7 +59,7 @@ public final class Dtos {
     }
 
     // ----- Stages -----
-    public record StageRequest(@NotBlank @Size(max = 150) String sujet, @NotNull Long etudiantId,
+    public record StageRequest(@NotBlank @Size(max = 150) String sujet, Long etudiantId,
                                @NotNull Long entrepriseId, LocalDate dateDebut, LocalDate dateFin) {
     }
 
@@ -71,13 +71,20 @@ public final class Dtos {
 
     public record StageResponse(Long id, String sujet, LocalDate dateDebut, LocalDate dateFin, StatutStage statut,
                                 Long etudiantId, String etudiant, Long entrepriseId, String entreprise,
-                                Long encadrantId, String encadrant) {
+                                Long encadrantId, String encadrant,
+                                Long candidatureId, Long offreId, String offreTitre) {
         public static StageResponse of(Stage s) {
+            Etudiant etu = s.getEtudiant();
             Enseignant prof = s.getEncadrant();
+            Candidature cand = s.getCandidature();
+            OffreStage offre = s.getOffre();
             return new StageResponse(s.getId(), s.getSujet(), s.getDateDebut(), s.getDateFin(), s.getStatut(),
-                    s.getEtudiant().getId(), s.getEtudiant().getNomComplet(),
+                    etu == null ? null : etu.getId(), etu == null ? null : etu.getNomComplet(),
                     s.getEntreprise().getId(), s.getEntreprise().getNom(),
-                    prof == null ? null : prof.getId(), prof == null ? null : prof.getNomComplet());
+                    prof == null ? null : prof.getId(), prof == null ? null : prof.getNomComplet(),
+                    cand == null ? null : cand.getId(),
+                    offre == null ? null : offre.getId(),
+                    offre == null ? null : offre.getTitre());
         }
     }
 
@@ -124,12 +131,23 @@ public final class Dtos {
         }
     }
 
-    public record LivrableRequest(@NotBlank @Size(max = 150) String titre, @NotBlank @Size(max = 300) String lien) {
+    public record LivrableRequest(@NotBlank @Size(max = 150) String titre, @NotBlank @Size(max = 300) String lien,
+                                  Long avancementId) {
+        public LivrableRequest(String titre, String lien) {
+            this(titre, lien, null);
+        }
     }
 
-    public record LivrableResponse(Long id, String titre, String lien, LocalDate dateDepot) {
+    public record LivrableResponse(Long id, String titre, String lien, LocalDate dateDepot,
+                                   Long avancementId, String avancementDescription,
+                                   String nomFichier, String typeContenu) {
         public static LivrableResponse of(Livrable l) {
-            return new LivrableResponse(l.getId(), l.getTitre(), l.getLien(), l.getDateDepot());
+            Avancement av = l.getAvancement();
+            return new LivrableResponse(
+                    l.getId(), l.getTitre(), l.getLien(), l.getDateDepot(),
+                    av == null ? null : av.getId(),
+                    av == null ? null : av.getDescription(),
+                    l.getNomFichier(), l.getTypeContenu());
         }
     }
 

@@ -38,7 +38,7 @@
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-purple"><i class="bi bi-file-earmark-check"></i></div>
                     <div>
-                        <div class="kpi-value" th:text="${#lists.size(etapes)}">0</div>
+                        <div class="kpi-value" th:text="${totalItems}">0</div>
                         <div class="kpi-label">Total des déclarations</div>
                     </div>
                 </div>
@@ -54,37 +54,57 @@
                         <tr>
                             <th>Étudiant</th>
                             <th>Étape</th>
-                            <th>Livrable</th>
+                            <th>Date de validation</th>
                             <th>Statut</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="etape : ${etapes}">
-                            <td><strong th:text="${etape.libelle}">Étape</strong></td>
-                            <td th:text="${etape.dateValidation != null ? etape.dateValidation : 'En attente'}">—</td>
+                        <tr th:each="item : ${etapes}">
+                            <td><strong th:text="${item.etudiant}">Étudiant</strong></td>
                             <td>
-                                <span th:if="${etape.validee}" class="badge-sp badge-success">Validée</span>
-                                <span th:unless="${etape.validee}" class="badge-sp badge-warning">À valider</span>
-                            </td>
-                            <td>
-                                <form th:unless="${etape.validee}"
-                                    th:action="@{/enseignant/validations/{id}/valider(id=${etape.id})}" method="post"
-                                    style="display: inline;">
-                                    <button type="submit" class="btn-primary-sp"
-                                        style="padding: 6px 12px; font-size: 12px;">
-                                        <i class="bi bi-check2"></i> Valider
+                                <form th:action="@{/enseignant/validations/{id}/modifier(id=${item.etape.id})}" method="post"
+                                      style="display: flex; gap: 6px; align-items: center;">
+                                    <input type="text" name="libelle" th:value="${item.etape.libelle}" required
+                                           style="padding: 6px 10px; border: 1px solid #EAECF0; border-radius: 8px; font-size: 13px; flex: 1;">
+                                    <button type="submit" class="btn-outline-sp" title="Enregistrer la modification"
+                                            style="padding: 5px 9px; font-size: 12px;">
+                                        <i class="bi bi-pencil"></i>
                                     </button>
                                 </form>
-                                <span th:if="${etape.validee}" style="font-size: 12px; color: #667085;">Validée</span>
+                            </td>
+                            <td th:text="${item.etape.dateValidation != null ? item.etape.dateValidation : 'En attente'}">—</td>
+                            <td>
+                                <span th:if="${item.etape.validee}" class="badge-sp badge-success">Validée</span>
+                                <span th:unless="${item.etape.validee}" class="badge-sp badge-warning">À valider</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <form th:unless="${item.etape.validee}"
+                                        th:action="@{/enseignant/validations/{id}/valider(id=${item.etape.id})}" method="post"
+                                        style="display: inline;">
+                                        <button type="submit" class="btn-primary-sp"
+                                            style="padding: 6px 12px; font-size: 12px;">
+                                            <i class="bi bi-check2"></i> Valider
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/enseignant/validations/{id}/supprimer(id=${item.etape.id})}" method="post"
+                                          onsubmit="return confirm('Supprimer cette étape ?');" style="display: inline;">
+                                        <button type="submit" class="btn-outline-sp" title="Supprimer"
+                                                style="padding: 6px 10px; font-size: 12px; color: #B42318;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(etapes)}">
-                            <td colspan="4" style="text-align: center; color: #667085;">Aucune étape définie. Ajoutez-en
+                            <td colspan="5" style="text-align: center; color: #667085;">Aucune étape définie. Ajoutez-en
                                 une ci-dessous !</td>
                         </tr>
                     </tbody>
                 </table>
+                <div th:replace="~{fragments/pagination :: pagination('/enseignant/validations')}"></div>
                 <form th:action="@{/enseignant/validations/ajouter}" method="post"
                     style="display: flex; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #EAECF0;">
                     <select name="stageId" required

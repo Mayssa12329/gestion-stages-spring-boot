@@ -29,22 +29,31 @@
                     <table class="table-sp">
                         <thead>
                             <tr>
+                                <th>Étudiant</th>
                                 <th>Date &amp; Heure</th>
                                 <th>Lieu</th>
-                                <th>Compte rendu</th>
                                 <th>Statut</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="r : ${reunions}">
-                                <td th:text="${#temporals.format(r.date, 'dd/MM/yyyy HH:mm')}">Date</td>
-                                <td><strong th:text="${r.lieu}">Lieu</strong></td>
-                                <td th:text="${r.compteRendu != null ? r.compteRendu : '—'}">—</td>
+                            <tr th:each="item : ${reunions}">
+                                <td><strong th:text="${item.etudiant}">Étudiant</strong></td>
+                                <td th:text="${#temporals.format(item.reunion.date, 'dd/MM/yyyy HH:mm')}">Date</td>
+                                <td th:text="${item.reunion.lieu}">Lieu</td>
                                 <td><span class="badge-sp badge-info">Prévue</span></td>
+                                <td>
+                                    <form th:action="@{/enseignant/reunions/{id}/supprimer(id=${item.reunion.id})}" method="post"
+                                          onsubmit="return confirm('Annuler cette réunion ?');" style="display: inline;">
+                                        <button type="submit" class="btn-outline-sp" title="Annuler la réunion"
+                                                style="padding: 5px 9px; font-size: 12px; color: #B42318;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(reunions)}">
-                                <td colspan="4" style="text-align: center; color: #667085;">Aucune réunion planifiée.
-                                </td>
+                                <td colspan="5" style="text-align: center; color: #667085;">Aucune réunion planifiée.</td>
                             </tr>
                         </tbody>
                     </table>

@@ -80,7 +80,12 @@
                             <td><strong th:text="${s.etudiant}">Étudiant</strong></td>
                             <td th:text="${s.entreprise}">Entreprise</td>
                             <td th:text="${s.sujet}">Sujet</td>
-                            <td th:text="${s.dateDebut != null ? s.dateDebut + ' → ' + s.dateFin : '—'}">—</td>
+                            <td style="width: 170px;" th:with="pct=${progressionParStage[s.id] != null ? progressionParStage[s.id] : 0}">
+                                <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;" th:text="${pct + ' %'}">0 %</div>
+                                <div style="height: 6px; background: #F2F4F7; border-radius: 99px; overflow: hidden;">
+                                    <div th:style="'width: ' + ${pct} + '%; height: 100%; background: #5B46E5;'"></div>
+                                </div>
+                            </td>
                             <td><span class="badge-sp badge-info" th:text="${s.statut}">Statut</span></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(stages)}">

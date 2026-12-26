@@ -32,15 +32,22 @@ public class StageApiService {
         return liste.stream().map(StageResponse::of).toList();
     }
 
+    public List<StageResponse> stagesParEncadrant(Long enseignantId) {
+        return stages.findByEncadrantId(enseignantId).stream().map(StageResponse::of).toList();
+    }
+
     public StageResponse stage(Long id) {
         return StageResponse.of(chercher(id));
     }
 
     public StageResponse creer(StageRequest r) {
-        Etudiant etudiant = referentiel.chercherEtudiant(r.etudiantId());
-        verifier(!stages.existsByEtudiantAndStatutNotIn(etudiant,
-                        List.of(StatutStage.TERMINE, StatutStage.ANNULE)),
-                "Cet étudiant a déjà un stage non clôturé");
+        Etudiant etudiant = null;
+        if (r.etudiantId() != null) {
+            etudiant = referentiel.chercherEtudiant(r.etudiantId());
+            verifier(!stages.existsByEtudiantAndStatutNotIn(etudiant,
+                            List.of(StatutStage.TERMINE, StatutStage.ANNULE)),
+                    "Cet étudiant a déjà un stage non clôturé");
+        }
         Stage s = new Stage(r.sujet(), etudiant, referentiel.chercherEntreprise(r.entrepriseId()));
         periode(s, r);
         return StageResponse.of(stages.save(s));
@@ -48,8 +55,18 @@ public class StageApiService {
 
     public StageResponse modifier(Long id, StageRequest r) {
         Stage s = chercher(id);
-        verifier(s.getEtudiant().getId().equals(r.etudiantId()), "L'étudiant d'un stage ne peut pas changer");
-        s.modifier(r.sujet(), referentiel.chercherEntreprise(r.entrepriseId()));
+        if (s.getCandidature() == null && r.etudiantId() != null) {
+            boolean changed = s.getEtudiant() == null || !s.getEtudiant().getId().equals(r.etudiantId());
+            if (changed) {
+                Etudiant etu = referentiel.chercherEtudiant(r.etudiantId());
+                verifier(!stages.existsByEtudiantAndStatutNotIn(etu,
+                                List.of(StatutStage.TERMINE, StatutStage.ANNULE)),
+                        "Cet étudiant a déjà un stage non clôturé");
+                s.affecterEtudiant(etu);
+            }
+        }
+        Entreprise ent = s.getCandidature() != null ? s.getEntreprise() : referentiel.chercherEntreprise(r.entrepriseId());
+        s.modifier(r.sujet(), ent);
         periode(s, r);
         return StageResponse.of(s);
     }

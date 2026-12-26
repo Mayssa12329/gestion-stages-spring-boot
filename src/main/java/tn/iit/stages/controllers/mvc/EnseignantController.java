@@ -5,7 +5,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -84,22 +86,31 @@ public class EnseignantController {
                             @RequestParam(defaultValue = "0") int page, Model model) {
         var stages = stagesAffectes(userEmail);
         List<EtapeResponse> etapes = new ArrayList<>();
+        Map<Long, Integer> progressionParStage = new HashMap<>();
         for (StageResponse s : stages) {
             etapes.addAll(suiviApi.etapes(s.id()));
+            var avs = suiviApi.avancements(s.id());
+            int pct = avs.isEmpty() ? 0 : avs.get(avs.size() - 1).pourcentage();
+            progressionParStage.put(s.id(), pct);
         }
         model.addAttribute("stages", paginer(stages, page, model));
+        model.addAttribute("progressionParStage", progressionParStage);
         model.addAttribute("aValider", etapes.stream().filter(e -> !e.validee()).count());
         model.addAttribute("validees", etapes.stream().filter(EtapeResponse::validee).count());
         return "enseignant/etudiants";
     }
 
+    public record ReunionItem(String etudiant, ReunionResponse reunion) { }
+
     @GetMapping("/reunions")
     public String reunions(@RequestAttribute("userEmail") String userEmail,
                            @RequestParam(defaultValue = "0") int page, Model model) {
         var stages = stagesAffectes(userEmail);
-        List<ReunionResponse> reunions = new ArrayList<>();
+        List<ReunionItem> reunions = new ArrayList<>();
         for (StageResponse s : stages) {
-            reunions.addAll(suiviApi.reunions(s.id()));
+            for (ReunionResponse r : suiviApi.reunions(s.id())) {
+                reunions.add(new ReunionItem(s.etudiant(), r));
+            }
         }
         model.addAttribute("stages", stages);
         model.addAttribute("reunions", paginer(reunions, page, model));
@@ -121,13 +132,28 @@ public class EnseignantController {
         return "redirect:/enseignant/reunions";
     }
 
+    @PostMapping("/reunions/{reunionId}/supprimer")
+    public String supprimerReunion(@PathVariable Long reunionId, RedirectAttributes ra) {
+        try {
+            suiviApi.supprimerReunion(reunionId);
+            ra.addFlashAttribute("succes", "Réunion annulée !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/reunions";
+    }
+
+    public record ObservationItem(String etudiant, ObservationResponse observation) { }
+
     @GetMapping("/observations")
     public String observations(@RequestAttribute("userEmail") String userEmail,
                                @RequestParam(defaultValue = "0") int page, Model model) {
         var stages = stagesAffectes(userEmail);
-        List<ObservationResponse> observations = new ArrayList<>();
+        List<ObservationItem> observations = new ArrayList<>();
         for (StageResponse s : stages) {
-            observations.addAll(suiviApi.observations(s.id()));
+            for (ObservationResponse obs : suiviApi.observations(s.id())) {
+                observations.add(new ObservationItem(s.etudiant(), obs));
+            }
         }
         model.addAttribute("stages", stages);
         model.addAttribute("observations", paginer(observations, page, model));
@@ -147,16 +173,30 @@ public class EnseignantController {
         return "redirect:/enseignant/observations";
     }
 
+    @PostMapping("/observations/{obsId}/supprimer")
+    public String supprimerObservation(@PathVariable Long obsId, RedirectAttributes ra) {
+        try {
+            suiviApi.supprimerObservation(obsId);
+            ra.addFlashAttribute("succes", "Observation supprimée !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/observations";
+    }
+
     public record LivrableItem(String etudiant, LivrableResponse livrable) { }
+    public record EtapeItem(String etudiant, EtapeResponse etape) { }
 
     @GetMapping("/validations")
     public String validations(@RequestAttribute("userEmail") String userEmail,
                               @RequestParam(defaultValue = "0") int page, Model model) {
         var stages = stagesAffectes(userEmail);
-        List<EtapeResponse> etapes = new ArrayList<>();
+        List<EtapeItem> etapes = new ArrayList<>();
         List<LivrableItem> livrables = new ArrayList<>();
         for (StageResponse s : stages) {
-            etapes.addAll(suiviApi.etapes(s.id()));
+            for (EtapeResponse e : suiviApi.etapes(s.id())) {
+                etapes.add(new EtapeItem(s.etudiant(), e));
+            }
             for (LivrableResponse liv : suiviApi.livrables(s.id())) {
                 livrables.add(new LivrableItem(s.etudiant(), liv));
             }
@@ -164,8 +204,8 @@ public class EnseignantController {
         model.addAttribute("stages", stages);
         model.addAttribute("etapes", paginer(etapes, page, model));
         model.addAttribute("livrables", livrables);
-        model.addAttribute("aValider", etapes.stream().filter(e -> !e.validee()).count());
-        model.addAttribute("validees", etapes.stream().filter(EtapeResponse::validee).count());
+        model.addAttribute("aValider", etapes.stream().filter(i -> !i.etape().validee()).count());
+        model.addAttribute("validees", etapes.stream().filter(i -> i.etape().validee()).count());
         return "enseignant/validations";
     }
 
@@ -187,6 +227,30 @@ public class EnseignantController {
         try {
             suiviApi.validerEtape(etapeId);
             ra.addFlashAttribute("succes", "Étape validée !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/validations";
+    }
+
+    @PostMapping("/validations/{etapeId}/modifier")
+    public String modifierEtape(@PathVariable Long etapeId,
+                                @RequestParam String libelle,
+                                RedirectAttributes ra) {
+        try {
+            suiviApi.modifierEtape(etapeId, new EtapeRequest(libelle));
+            ra.addFlashAttribute("succes", "Étape modifiée !");
+        } catch (RegleMetierException e) {
+            ra.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/enseignant/validations";
+    }
+
+    @PostMapping("/validations/{etapeId}/supprimer")
+    public String supprimerEtape(@PathVariable Long etapeId, RedirectAttributes ra) {
+        try {
+            suiviApi.supprimerEtape(etapeId);
+            ra.addFlashAttribute("succes", "Étape supprimée !");
         } catch (RegleMetierException e) {
             ra.addFlashAttribute("erreur", e.getMessage());
         }

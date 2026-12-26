@@ -13,8 +13,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 /**
- * Livrable déposé par l'étudiant (rapport, dépôt Git, présentation, etc.).
- * Côté maître de la relation N-1 vers {@link Stage}.
+ * Livrable déposé par l'étudiant (fichier PDF/DOCX ou lien externe).
+ * Rattaché au {@link Stage} et optionnellement lié à un {@link Avancement}.
  */
 @Entity
 @Table(name = "livrable")
@@ -28,11 +28,24 @@ public class Livrable {
     @JoinColumn(name = "stage_id", nullable = false)
     private Stage stage;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "avancement_id")
+    private Avancement avancement;
+
     @Column(nullable = false, length = 150)
     private String titre;
 
-    @Column(nullable = false, length = 300)
+    @Column(length = 300)
     private String lien;
+
+    @Column(name = "nom_fichier", length = 255)
+    private String nomFichier;
+
+    @Column(name = "chemin_stockage", length = 255)
+    private String cheminStockage;
+
+    @Column(name = "type_contenu", length = 120)
+    private String typeContenu;
 
     @Column(name = "date_depot", nullable = false)
     private LocalDate dateDepot;
@@ -48,14 +61,28 @@ public class Livrable {
         this.dateDepot = LocalDate.now();
     }
 
+    public void associerAvancement(Avancement avancement) {
+        this.avancement = avancement;
+    }
+
+    public void definirFichier(String nomFichier, String cheminStockage, String typeContenu) {
+        this.nomFichier = nomFichier;
+        this.cheminStockage = cheminStockage;
+        this.typeContenu = typeContenu;
+    }
+
     public void modifier(String titre, String lien) {
         this.titre = obligatoire(titre, "titre");
-        this.lien = obligatoire(lien, "lien");
+        this.lien = lien;
     }
 
     public Long getId() { return id; }
     public Stage getStage() { return stage; }
+    public Avancement getAvancement() { return avancement; }
     public String getTitre() { return titre; }
     public String getLien() { return lien; }
+    public String getNomFichier() { return nomFichier; }
+    public String getCheminStockage() { return cheminStockage; }
+    public String getTypeContenu() { return typeContenu; }
     public LocalDate getDateDepot() { return dateDepot; }
 }

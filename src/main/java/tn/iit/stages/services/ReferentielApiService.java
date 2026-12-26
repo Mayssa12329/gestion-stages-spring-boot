@@ -4,13 +4,14 @@ import static tn.iit.stages.exceptions.RegleMetierException.obligatoire;
 import static tn.iit.stages.exceptions.RegleMetierException.verifier;
 
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.dto.Dtos.*;
 import tn.iit.stages.entites.*;
 import tn.iit.stages.exceptions.IntrouvableException;
 import tn.iit.stages.repositories.*;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
 /** Étudiants, enseignants et entreprises. */
 @Service
 @Transactional
@@ -23,15 +24,15 @@ public class ReferentielApiService {
     private final PasswordEncoder passwordEncoder;
 
     public ReferentielApiService(EtudiantRepository etudiants, EnseignantRepository enseignants,
-                             EntrepriseRepository entreprises, UtilisateurRepository utilisateurs,
-                             EnseignantService enseignantService, PasswordEncoder passwordEncoder) {
-    this.etudiants = etudiants;
-    this.enseignants = enseignants;
-    this.entreprises = entreprises;
-    this.utilisateurs = utilisateurs;
-    this.enseignantService = enseignantService;
-    this.passwordEncoder = passwordEncoder;
- }
+                                 EntrepriseRepository entreprises, UtilisateurRepository utilisateurs,
+                                 EnseignantService enseignantService, PasswordEncoder passwordEncoder) {
+        this.etudiants = etudiants;
+        this.enseignants = enseignants;
+        this.entreprises = entreprises;
+        this.utilisateurs = utilisateurs;
+        this.enseignantService = enseignantService;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     // Étudiants
     public List<EtudiantResponse> etudiants() {
@@ -146,7 +147,7 @@ public class ReferentielApiService {
         u.setPrenom(prenom);
         u.setEmail(email);
         if (motDePasse != null && !motDePasse.isBlank()) {
-            u.setMotDePasse(motDePasse);
+            u.setMotDePasse(passwordEncoder.encode(motDePasse));
         }
     }
 }

@@ -1,4 +1,4 @@
-package tn.iit.stages.controllers;
+package tn.iit.stages.exceptions;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,15 +8,11 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import tn.iit.stages.exceptions.IntrouvableException;
-import tn.iit.stages.exceptions.RegleMetierException;
 
 /**
- * Gestion des erreurs pour l'API REST métier (package {@code controllers}, endpoints {@code /api}).
- * Cloisonné par package pour cohabiter avec le {@code GestionnaireExceptions} de
- * l'authentification ({@code controleurs}/{@code /auth}), qui traduit les mêmes exceptions autrement.
+ * Gestionnaire global unique des exceptions pour l'ensemble des contrôleurs REST.
  */
-@RestControllerAdvice(basePackages = "tn.iit.stages.controllers")
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IntrouvableException.class)
