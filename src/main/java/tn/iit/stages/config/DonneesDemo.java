@@ -5,7 +5,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import tn.iit.stages.dto.Dtos.*;
+import tn.iit.stages.entites.Administrateur;
 import tn.iit.stages.repositories.UtilisateurRepository;
 import tn.iit.stages.services.OffreApiService;
 import tn.iit.stages.services.ReferentielApiService;
@@ -16,8 +19,25 @@ import tn.iit.stages.services.ReferentielApiService;
 public class DonneesDemo {
     @Bean
     CommandLineRunner charger(ReferentielApiService referentiel, OffreApiService module,
-                              UtilisateurRepository utilisateurs) {
+                              UtilisateurRepository utilisateurs, PasswordEncoder passwordEncoder,
+                              JdbcTemplate jdbc) {
         return args -> {
+            // Permet de créer un stage avant d'y affecter un étudiant (sur volume DB existant)
+            try { jdbc.execute("ALTER TABLE stage ALTER COLUMN etudiant_id DROP NOT NULL"); } catch (Exception ignored) {}
+            // Permet aux livrables de type fichier d'avoir un lien externe nul (sur volume DB existant)
+            try { jdbc.execute("ALTER TABLE livrable ALTER COLUMN lien DROP NOT NULL"); } catch (Exception ignored) {}
+            if (!utilisateurs.existsByEmail("admin@iit.tn")) {
+                utilisateurs.save(new Administrateur("Admin", "StagePilot", "admin@iit.tn",
+                        passwordEncoder.encode("demo123")));
+            }
+            // Corrige les anciens mots de passe non hachés éventuels sur un volume existant
+            utilisateurs.findAll().forEach(u -> {
+                String mdp = u.getMotDePasse();
+                if (mdp != null && !mdp.startsWith("$2a$") && !mdp.startsWith("$2b$") && !mdp.startsWith("$2y$")) {
+                    u.setMotDePasse(passwordEncoder.encode(mdp));
+                    utilisateurs.save(u);
+                }
+            });
             if (utilisateurs.existsByEmail("sara@iit.tn")) {
                 return; // déjà chargées
             }

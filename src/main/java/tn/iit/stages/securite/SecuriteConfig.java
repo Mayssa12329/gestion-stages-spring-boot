@@ -4,6 +4,8 @@ package tn.iit.stages.securite;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -11,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 /**
  * Configuration de la sécurité : mode « stateless » (JWT), adapté à un front CSR.
@@ -51,13 +54,20 @@ public class SecuriteConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(headers -> headers
+                    .contentTypeOptions(Customizer.withDefaults())
+                    .frameOptions(frame -> frame.deny())
+                    .referrerPolicy(ref -> ref.policy(
+                            ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .authorizeHttpRequests(requetes -> requetes
                     .requestMatchers("/auth/login").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/etudiants").permitAll()
                     // API REST métier (module offres/candidatures) : l'identité est vérifiée par /api/auth/login,
                     // les autres endpoints /api/** restent accessibles (conception de la branche taches_emna)
-                    .requestMatchers("/api/**").permitAll()
+                    .requestMatchers("/api/**").authenticated()
                     // Autorisation par rôle (prête pour les futurs endpoints métier, convention d'URL)
                     .requestMatchers("/admin/**").hasRole("ADMIN")
                     .requestMatchers("/enseignant/**").hasRole("ENSEIGNANT")

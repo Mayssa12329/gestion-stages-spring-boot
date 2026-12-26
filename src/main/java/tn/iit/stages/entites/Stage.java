@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -35,8 +36,12 @@ public class Stage {
     @Column(nullable = false, length = 150)
     private String sujet;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "etudiant_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "candidature_id", unique = true)
+    private Candidature candidature;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "etudiant_id")
     private Etudiant etudiant;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -76,10 +81,24 @@ public class Stage {
     protected Stage() {
     }
 
+    public Stage(Candidature candidature) {
+        verifier(candidature != null, "Candidature obligatoire");
+        this.candidature = candidature;
+        this.sujet = obligatoire(candidature.getOffre().getTitre(), "sujet");
+        this.etudiant = candidature.getEtudiant();
+        this.entreprise = candidature.getOffre().getEntreprise();
+    }
+
     public Stage(String sujet, Etudiant etudiant, Entreprise entreprise) {
         this.sujet = obligatoire(sujet, "sujet");
         this.etudiant = etudiant;
         this.entreprise = entreprise;
+    }
+
+    public void affecterEtudiant(Etudiant etudiant) {
+        verifier(etudiant != null, "Étudiant obligatoire");
+        verifier(!estCloture(), "Ce stage est clôturé");
+        this.etudiant = etudiant;
     }
 
     public void affecterEnseignant(Enseignant enseignant) {
@@ -134,7 +153,7 @@ public class Stage {
 
     public Livrable ajouterLivrable(String titre, String lien) {
         verifierActif();
-        Livrable livrable = new Livrable(this, obligatoire(titre, "titre"), obligatoire(lien, "lien"));
+        Livrable livrable = new Livrable(this, obligatoire(titre, "titre"), lien);
         livrables.add(livrable);
         return livrable;
     }
@@ -183,6 +202,11 @@ public class Stage {
 
     public void retirerAvancement(Avancement avancement) {
         verifierModifiable();
+        for (Livrable l : livrables) {
+            if (avancement.equals(l.getAvancement())) {
+                l.associerAvancement(null);
+            }
+        }
         avancements.remove(avancement);
     }
 
@@ -206,8 +230,10 @@ public class Stage {
 
     public Long getId() { return id; }
     public String getSujet() { return sujet; }
-    public Etudiant getEtudiant() { return etudiant; }
-    public Entreprise getEntreprise() { return entreprise; }
+    public Candidature getCandidature() { return candidature; }
+    public OffreStage getOffre() { return candidature == null ? null : candidature.getOffre(); }
+    public Etudiant getEtudiant() { return candidature != null ? candidature.getEtudiant() : etudiant; }
+    public Entreprise getEntreprise() { return candidature != null ? candidature.getOffre().getEntreprise() : entreprise; }
     public Enseignant getEncadrant() { return encadrant; }
     public LocalDate getDateDebut() { return dateDebut; }
     public LocalDate getDateFin() { return dateFin; }

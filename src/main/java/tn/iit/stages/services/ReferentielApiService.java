@@ -4,6 +4,7 @@ import static tn.iit.stages.exceptions.RegleMetierException.obligatoire;
 import static tn.iit.stages.exceptions.RegleMetierException.verifier;
 
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.stages.dto.Dtos.*;
@@ -20,15 +21,17 @@ public class ReferentielApiService {
     private final EntrepriseRepository entreprises;
     private final UtilisateurRepository utilisateurs;
     private final EnseignantService enseignantService;
+    private final PasswordEncoder passwordEncoder;
 
     public ReferentielApiService(EtudiantRepository etudiants, EnseignantRepository enseignants,
                                  EntrepriseRepository entreprises, UtilisateurRepository utilisateurs,
-                                 EnseignantService enseignantService) {
+                                 EnseignantService enseignantService, PasswordEncoder passwordEncoder) {
         this.etudiants = etudiants;
         this.enseignants = enseignants;
         this.entreprises = entreprises;
         this.utilisateurs = utilisateurs;
         this.enseignantService = enseignantService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Étudiants
@@ -43,7 +46,7 @@ public class ReferentielApiService {
     public EtudiantResponse creer(EtudiantRequest r) {
         verifierEmailLibre(r.email());
         Etudiant e = new Etudiant(r.nom(), r.prenom(), r.email(),
-                obligatoire(r.motDePasse(), "mot de passe"), r.filiere(), r.niveau());
+                passwordEncoder.encode(obligatoire(r.motDePasse(), "mot de passe")), r.filiere(), r.niveau());
         return EtudiantResponse.of(etudiants.save(e));
     }
 
@@ -77,7 +80,7 @@ public class ReferentielApiService {
     public EnseignantResponse creer(EnseignantRequest r) {
         verifierEmailLibre(r.email());
         Enseignant e = new Enseignant(r.nom(), r.prenom(), r.email(),
-                obligatoire(r.motDePasse(), "mot de passe"), r.specialite());
+                passwordEncoder.encode(obligatoire(r.motDePasse(), "mot de passe")), r.specialite());
         return EnseignantResponse.of(enseignants.save(e));
     }
 
@@ -144,7 +147,7 @@ public class ReferentielApiService {
         u.setPrenom(prenom);
         u.setEmail(email);
         if (motDePasse != null && !motDePasse.isBlank()) {
-            u.setMotDePasse(motDePasse);
+            u.setMotDePasse(passwordEncoder.encode(motDePasse));
         }
     }
 }
