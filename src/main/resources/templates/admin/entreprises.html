@@ -52,17 +52,11 @@
                         <h3 style="font-size: 16px; font-weight: 700;">Entreprises d'accueil</h3>
                         <p class="kpi-label" style="font-size: 12px;" th:text="${#lists.size(entreprises)} + ' résultat(s)'">0 résultat</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" placeholder="Rechercher une entreprise..."
+                    <form th:action="@{/admin/entreprises}" method="get" style="display: flex; gap: 10px;">
+                        <input type="text" name="q" th:value="${q}" placeholder="Rechercher une entreprise..."
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
-                        <select
-                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
-                            <option>Tous les secteurs</option>
-                            <option>Données et logiciel</option>
-                            <option>Services numériques</option>
-                            <option>Réseaux et systèmes</option>
-                        </select>
-                    </div>
+                        <button type="submit" class="btn-outline-sp" style="padding: 8px 12px; font-size: 13px;"><i class="bi bi-search"></i></button>
+                    </form>
                 </div>
 
                 <table class="table-sp">
@@ -73,6 +67,7 @@
                             <th>Ville</th>
                             <th>Stages en cours</th>
                             <th>Statut</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,9 +86,24 @@
                             <td th:text="${ent.adresse}">Ville</td>
                             <td th:text="${(stagesParEntreprise[ent.id] != null ? stagesParEntreprise[ent.id] : 0) + ' stage(s)'}">0 stage(s)</td>
                             <td><span class="badge-sp badge-success">Actif</span></td>
+                            <td>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <a th:href="@{/admin/entreprises/{id}/modifier(id=${ent.id})}" class="btn-outline-sp" title="Modifier"
+                                       style="padding: 5px 9px; font-size: 12px;">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/admin/entreprises/{id}/supprimer(id=${ent.id})}" method="post"
+                                          onsubmit="return confirm('Supprimer cette entreprise ?');" style="display: inline;">
+                                        <button type="submit" class="btn-outline-sp" title="Supprimer"
+                                                style="padding: 5px 9px; font-size: 12px; color: #B42318;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(entreprises)}">
-                            <td colspan="5" style="text-align: center; color: #667085;">Aucune entreprise enregistrée.
+                            <td colspan="6" style="text-align: center; color: #667085;">Aucune entreprise enregistrée.
                             </td>
                         </tr>
                     </tbody>

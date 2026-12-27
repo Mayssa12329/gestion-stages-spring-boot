@@ -34,6 +34,7 @@
                         <th>Entreprise</th>
                         <th>Date limite</th>
                         <th>Statut</th>
+                        <th>Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -45,9 +46,24 @@
                         <td th:text="${o.entreprise}">Entreprise</td>
                         <td th:text="${o.dateLimite}">Date</td>
                         <td><span class="badge-sp badge-success" th:text="${o.statut}">OUVERTE</span></td>
+                        <td>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <form th:if="${o.statut.name() == 'OUVERTE'}" th:action="@{/admin/offres/{id}/fermer(id=${o.id})}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn-outline-sp" title="Fermer l'offre" style="padding: 5px 9px; font-size: 12px;">
+                                        <i class="bi bi-lock"></i>
+                                    </button>
+                                </form>
+                                <form th:action="@{/admin/offres/{id}/supprimer(id=${o.id})}" method="post"
+                                      onsubmit="return confirm('Supprimer cette offre ?');" style="display: inline;">
+                                    <button type="submit" class="btn-outline-sp" title="Supprimer" style="padding: 5px 9px; font-size: 12px; color: #B42318;">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(offres)}">
-                        <td colspan="4" style="text-align: center; color: #667085;">Aucune offre publiée.</td>
+                        <td colspan="5" style="text-align: center; color: #667085;">Aucune offre publiée.</td>
                     </tr>
                     </tbody>
                 </table>

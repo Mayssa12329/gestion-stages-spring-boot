@@ -26,14 +26,14 @@
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-purple"><i class="bi bi-mortarboard"></i></div>
                     <div>
-                        <div class="kpi-value" th:text="${#lists.size(enseignants)}">0</div>
+                        <div class="kpi-value" th:text="${totalItems}">0</div>
                         <div class="kpi-label">Enseignants inscrits</div>
                     </div>
                 </div>
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-green"><i class="bi bi-check2"></i></div>
                     <div>
-                        <div class="kpi-value" th:text="${#lists.size(enseignants)}">0</div>
+                        <div class="kpi-value" th:text="${totalItems}">0</div>
                         <div class="kpi-label">Encadrants actifs</div>
                     </div>
                 </div>
@@ -50,27 +50,21 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <div>
                         <h3 style="font-size: 16px; font-weight: 700;">Annuaire des enseignants</h3>
-                        <p class="kpi-label" style="font-size: 12px;">8 résultats</p>
+                        <p class="kpi-label" style="font-size: 12px;" th:text="${totalItems} + ' résultat(s)'">0 résultat</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" placeholder="Rechercher un enseignant..."
+                    <form th:action="@{/admin/enseignants}" method="get" style="display: flex; gap: 10px;">
+                        <input type="text" name="q" th:value="${q}" placeholder="Rechercher un enseignant..."
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
-                        <select
-                            style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
-                            <option>Tous les statuts</option>
-                            <option>Disponible</option>
-                            <option>Complet</option>
-                        </select>
-                    </div>
+                        <button type="submit" class="btn-outline-sp" style="padding: 8px 12px; font-size: 13px;"><i class="bi bi-search"></i></button>
+                    </form>
                 </div>
 
                 <table class="table-sp">
                     <thead>
                         <tr>
                             <th>Enseignant</th>
-                            <th>Département</th>
+                            <th>Spécialité</th>
                             <th>Étudiants en cours</th>
-                            <th>Places restantes</th>
                             <th>Statut</th>
                         </tr>
                     </thead>
@@ -86,12 +80,11 @@
                                 </div>
                             </td>
                             <td th:text="${ens.specialite}">Spécialité</td>
-                            <td>—</td>
-                            <td>—</td>
+                            <td th:text="${(stagesParEnseignant[ens.id] != null ? stagesParEnseignant[ens.id] : 0) + ' étudiant(s)'}">0 étudiant(s)</td>
                             <td><span class="badge-sp badge-success">Disponible</span></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(enseignants)}">
-                            <td colspan="5" style="text-align: center; color: #667085;">Aucun enseignant enregistré.
+                            <td colspan="4" style="text-align: center; color: #667085;">Aucun enseignant enregistré.
                             </td>
                         </tr>
                     </tbody>

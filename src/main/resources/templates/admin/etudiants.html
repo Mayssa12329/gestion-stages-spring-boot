@@ -32,7 +32,7 @@
                 <div class="card-sp" style="display: flex; align-items: center; gap: 14px;">
                     <div class="icon-box icon-purple"><i class="bi bi-person"></i></div>
                     <div>
-                        <div class="kpi-value" th:text="${#lists.size(etudiants)}">0</div>
+                        <div class="kpi-value" th:text="${totalItems}">0</div>
                         <div class="kpi-label">Étudiants inscrits</div>
                     </div>
                 </div>
@@ -56,18 +56,22 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <div>
                         <h3 style="font-size: 16px; font-weight: 700;">Dossiers étudiants</h3>
-                        <p class="kpi-label" style="font-size: 12px;">48 résultats</p>
+                        <p class="kpi-label" style="font-size: 12px;" th:text="${totalItems} + ' résultat(s)'">0
+                            résultat</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" placeholder="Rechercher un étudiant..."
+                    <form th:action="@{/admin/etudiants}" method="get" style="display: flex; gap: 10px;">
+                        <input type="text" name="q" th:value="${q}" placeholder="Rechercher un étudiant..."
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 220px;">
-                        <select
+                        <select name="statut" onchange="this.form.submit()"
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
-                            <option>Toutes les affectations</option>
-                            <option>Affecté</option>
-                            <option>À affecter</option>
+                            <option value="" th:selected="${statut == null || statut == ''}">Toutes les affectations
+                            </option>
+                            <option value="AFFECTE" th:selected="${statut == 'AFFECTE'}">Affecté</option>
+                            <option value="A_AFFECTER" th:selected="${statut == 'A_AFFECTER'}">À affecter</option>
                         </select>
-                    </div>
+                        <button type="submit" class="btn-outline-sp" style="padding: 8px 12px; font-size: 13px;"><i
+                                class="bi bi-search"></i></button>
+                    </form>
                 </div>
 
                 <table class="table-sp">
@@ -75,7 +79,7 @@
                         <tr>
                             <th>Étudiant</th>
                             <th>Filière</th>
-                            <th>Entreprise</th>
+                            <th>Niveau</th>
                             <th>Encadrant</th>
                             <th>Statut</th>
                         </tr>
@@ -94,8 +98,15 @@
                             </td>
                             <td th:text="${etudiant.filiere}">Filière</td>
                             <td th:text="${etudiant.niveau}">Niveau</td>
-                            <td style="color: #667085;">—</td>
-                            <td><span class="badge-sp badge-success">Inscrit</span></td>
+                            <td th:text="${encadrantParEtudiant[etudiant.id] != null ? encadrantParEtudiant[etudiant.id] : 'Non affecté'}"
+                                th:style="${encadrantParEtudiant[etudiant.id] == null} ? 'color: #667085;' : 'font-weight: 600;'">
+                                —</td>
+                            <td>
+                                <span th:if="${encadrantParEtudiant[etudiant.id] != null}"
+                                    class="badge-sp badge-success">Affecté</span>
+                                <span th:unless="${encadrantParEtudiant[etudiant.id] != null}"
+                                    class="badge-sp badge-warning">À affecter</span>
+                            </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(etudiants)}">
                             <td colspan="5" style="text-align: center; color: #667085;">Aucun étudiant enregistré.</td>

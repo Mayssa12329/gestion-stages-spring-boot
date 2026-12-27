@@ -59,17 +59,18 @@
                         <p class="kpi-label" style="font-size: 12px;" th:text="${#lists.size(stages)} + ' résultats'">0
                             résultats</p>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" placeholder="Rechercher un stage ou un étudiant..."
+                    <form th:action="@{/admin/stages}" method="get" style="display: flex; gap: 10px;">
+                        <input type="text" name="q" th:value="${q}" placeholder="Rechercher un stage ou un étudiant..."
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; width: 240px;">
-                        <select
+                        <select name="statut" onchange="this.form.submit()"
                             style="padding: 8px 14px; border: 1px solid #EAECF0; border-radius: 10px; font-size: 13px; color: #5B46E5; font-weight: 600;">
-                            <option>Tous les statuts</option>
-                            <option>En cours</option>
-                            <option>À affecter</option>
-                            <option>Terminé</option>
+                            <option value="" th:selected="${statut == null || statut == ''}">Tous les statuts</option>
+                            <option value="EN_COURS" th:selected="${statut == 'EN_COURS'}">En cours</option>
+                            <option value="EN_ATTENTE_AFFECTATION" th:selected="${statut == 'EN_ATTENTE_AFFECTATION'}">À affecter</option>
+                            <option value="TERMINE" th:selected="${statut == 'TERMINE'}">Terminé</option>
                         </select>
-                    </div>
+                        <button type="submit" class="btn-outline-sp" style="padding: 8px 12px; font-size: 13px;"><i class="bi bi-search"></i></button>
+                    </form>
                 </div>
 
                 <table class="table-sp">
